@@ -272,6 +272,7 @@ Each row gets a VoiceOver label with type, title, app, time and "pinned"/"edited
 - **Removal:** `PasteQueue.pasteNext` removes an item only after its pasteboard write succeeded (`isAvailable` checks images and files first); a failed write keeps it first and sets `ck_action` to `failed`, so no ⌘V is sent. An image or file that no longer exists is removed and counted as skipped.
 - **Lock:** `finish paste-queue` and `queue-next` change the session, so `commandChangesSession` makes them take the session lock; every other `finish` stays read-only.
 - **Merge:** Merge and Paste joins the queue only when every item is text.
+- **No build check:** the second hotkey's Run Script calls the helper directly and runs `build.sh ready` only when the helper is missing, unlike every other trigger ([0005](0005-alfred-helper-conventions.md#build-each-helper-on-every-machine-with-buildsh)): it runs on every paste, and queueing items needs the window, whose trigger already builds.
 - **Trigger:** the second hotkey uses *Simulate modifier keys released* (`modsmode` 0), the mode Alfred's own paste-from-hotkey templates use ([0005](0005-alfred-helper-conventions.md#create-hotkeys-with-pass-through-modifiers)).
 
 ### Consequences
