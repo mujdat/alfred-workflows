@@ -263,13 +263,15 @@ private func queueRows(_ session: Session) -> [JSON] {
     var rows: [JSON] = []
 
     for (index, item) in session.queue.enumerated() {
-        let firstLine = detectSecret(item.text).map(maskedTitle)
-            ?? escapePlaceholders(item.text.split(whereSeparator: \.isNewline).first.map(String.init) ?? "")
+        let entry = item.entry
+        let title = item.isTextual
+            ? detectSecret(item.text).map(maskedTitle) ?? escapePlaceholders(rawTitle(for: entry))
+            : escapePlaceholders(rawTitle(for: entry))
 
         rows.append([
             "uid": item.id,
-            "cell.accessibility": ["label": "Queue item \(index + 1) of \(session.queue.count): \(firstLine)"],
-            "title.text": "\(index + 1). " + (firstLine.count > titleLength ? String(firstLine.prefix(titleLength)) + "…" : firstLine),
+            "cell.accessibility": ["label": "Queue item \(index + 1) of \(session.queue.count), \(entry.kind.label): \(title)"],
+            "title.text": "\(index + 1). \(title)",
             "up.enabled": index > 0,
             "down.enabled": index < session.queue.count - 1,
         ])
@@ -356,7 +358,9 @@ func queueUpdate(_ session: Session) -> JSON {
     [
         "queue_chip": ["text": "Queue \(session.queue.count)", "hidden": session.queue.isEmpty],
         "queue_list": ["data": ["src": queueRows(session)], "select": session.queueSelected],
-        "merge_button": ["enabled": !session.queue.isEmpty],
+        "merge_button": ["enabled": session.pasteQueue.mergedText != nil],
+        "queue_paste_button": ["enabled": !session.queue.isEmpty],
+        "queue_clear_button": ["enabled": !session.queue.isEmpty],
     ]
 }
 

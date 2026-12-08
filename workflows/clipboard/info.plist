@@ -90,6 +90,32 @@
 				<false/>
 			</dict>
 		</array>
+		<key>8AF81F1D-08F3-4EFF-A301-5DFD83DD7D89</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>C382B4FB-94E6-489C-8357-1B65F88B683E</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>C382B4FB-94E6-489C-8357-1B65F88B683E</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>3CF6C005-2827-422F-B347-50704885F2EB</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
 		<key>C744334F-9E65-4AD0-958F-D9E9D120878A</key>
 		<array>
 			<dict>
@@ -334,6 +360,60 @@ fi</string>
 			<key>version</key>
 			<integer>1</integer>
 		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>action</key>
+				<integer>0</integer>
+				<key>argument</key>
+				<integer>0</integer>
+				<key>focusedappvariable</key>
+				<false/>
+				<key>focusedappvariablename</key>
+				<string></string>
+				<key>hotkey</key>
+				<integer>0</integer>
+				<key>hotmod</key>
+				<integer>0</integer>
+				<key>hotstring</key>
+				<string></string>
+				<key>leftcursor</key>
+				<false/>
+				<key>modsmode</key>
+				<integer>0</integer>
+				<key>relatedAppsMode</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.trigger.hotkey</string>
+			<key>uid</key>
+			<string>8AF81F1D-08F3-4EFF-A301-5DFD83DD7D89</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>./build.sh ready &gt;/dev/null 2&gt;&amp;1 &amp;&amp; ./clipboard.alfredui/bin/clipboard queue-next</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>11</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>C382B4FB-94E6-489C-8357-1B65F88B683E</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
 	</array>
 	<key>readme</key>
 	<string>Searches, previews, pastes and transforms everything Alfred's Clipboard History records, in one window that reads Alfred's clipboard database and never writes to it. Details: README.md in this workflow's folder.</string>
@@ -401,6 +481,24 @@ fi</string>
 			<key>ypos</key>
 			<real>360</real>
 		</dict>
+		<key>8AF81F1D-08F3-4EFF-A301-5DFD83DD7D89</key>
+		<dict>
+			<key>note</key>
+			<string>Paste next queued item</string>
+			<key>xpos</key>
+			<real>30</real>
+			<key>ypos</key>
+			<real>510</real>
+		</dict>
+		<key>C382B4FB-94E6-489C-8357-1B65F88B683E</key>
+		<dict>
+			<key>note</key>
+			<string>Pastes the next queued item and shows how many are left</string>
+			<key>xpos</key>
+			<real>190</real>
+			<key>ypos</key>
+			<real>510</real>
+		</dict>
 		<key>C744334F-9E65-4AD0-958F-D9E9D120878A</key>
 		<dict>
 			<key>note</key>
@@ -416,7 +514,7 @@ fi</string>
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>1.0.0</string>
+	<string>1.1.0</string>
 	<key>webaddress</key>
 	<string>https://mujdat.dev</string>
 </dict>

@@ -190,4 +190,102 @@ expect(thrownMessage { try CommandArguments(values: ["clipboard", "edit-save"]).
 expect(CommandArguments(values: ["clipboard", "render", "all"]).optional(3), "", "reads a missing optional argument as empty")
 
 print(failures == 0 ? "\nAll passed" : "\n\(failures) failed")
+expect(Filter.allCases.map(\.rawValue), ["all", "pinned", "text", "links", "code", "images", "files", "colors"], "orders the filters All, Pinned, then by kind")
+let pillTemplate = (try? Data(contentsOf: URL(fileURLWithPath: "clipboard.alfredui/components/filter_pills.json")))
+    .flatMap { try? JSONSerialization.jsonObject(with: $0) as? JSON }
+let pillComponents = pillTemplate?["components"] as? [JSON] ?? []
+expect(pillComponents.compactMap { $0["id"] as? String }, Filter.allCases.map { "pill_\($0.rawValue)" }, "draws the pills in filter order")
+expect(pillComponents.enumerated().allSatisfy { ($0.element["tooltip"] as? String)?.hasSuffix("(⌘\($0.offset + 1))") == true }, true, "numbers the pill tooltips ⌘1 to ⌘8 in order")
+let uiTemplate = (try? Data(contentsOf: URL(fileURLWithPath: "clipboard.alfredui/ui.json")))
+    .flatMap { try? JSONSerialization.jsonObject(with: $0) as? JSON }
+let rootShortcuts = ((uiTemplate?["window"] as? JSON)?["root"] as? JSON)?["shortcuts"] as? [JSON] ?? []
+let filterShortcuts = rootShortcuts.compactMap { shortcut -> String? in
+    guard let args = (shortcut["action"] as? JSON)?["args"] as? [String], args.first == "filter" else {
+        return nil
+    }
+
+    return "\(shortcut["shortcut"] as? String ?? "") \(args[1])"
+}
+expect(filterShortcuts, Filter.allCases.enumerated().map { "⌘\($0.offset + 1) \($0.element.rawValue)" }, "maps ⌘1 to ⌘8 to the pills in order")
+
+func imageEntry(_ hash: String?) -> Entry {
+    Entry(uid: "a:2", original: "Image: 10x10", text: "Image: 10x10", date: Date(), app: "", appPath: "", kind: .image, dataHash: hash, isPinned: false)
+}
+
+expect(QueueItem(from: entry(.link, "https://example.com", original: "https://example.com?utm=1"), id: "q")?.text, "https://example.com", "queues the text as shown, with edits applied")
+expect(QueueItem(from: imageEntry("abc"), id: "q")?.entry.imagePath?.lastPathComponent, "abc", "queues an image by Alfred's data file")
+expect(QueueItem(from: imageEntry(nil), id: "q") == nil, true, "refuses an image without data")
+expect(QueueItem(from: entry(.file, "a.txt", original: "/tmp/a.txt\n/tmp/b.txt"), id: "q")?.entry.filePaths, ["/tmp/a.txt", "/tmp/b.txt"], "queues files by their paths")
+expect(menuTitles(imageEntry("abc")).contains("Add to Queue"), true, "offers queueing an image")
+expect(menuTitles(entry(.text, "one line"), queueCount: 2).suffix(2), ["Clear Queue", "Show Queue (2)"], "offers clearing a queue that has items")
+let clearRow = actionPanelRow(MenuItem(title: "Clear Queue", shortcut: "", command: "queue-clear"))
+expect((clearRow["cell.accessibility"] as? JSON)?["label"] as? String, "Clear Queue", "speaks an action without a shortcut by its title alone")
+
+let legacyItem = try? JSONDecoder().decode(QueueItem.self, from: Data(#"{"id": "q1", "text": "queued"}"#.utf8))
+expect(legacyItem, QueueItem(id: "q1", text: "queued"), "reads a queued text saved before items had a kind")
+let imageItem = QueueItem(id: "q2", text: "", kind: "image", dataHash: "abc")
+expect(try? JSONDecoder().decode(QueueItem.self, from: JSONEncoder().encode(imageItem)), imageItem, "keeps a queued image across saves")
+
+func textItem(_ id: String) -> QueueItem { QueueItem(id: id, text: id) }
+
+var pasted: [String] = []
+var queue = PasteQueue(items: [textItem("a"), textItem("b"), textItem("c")], selected: "a")
+let firstPaste = try? queue.pasteNext(isAvailable: { _ in true }) { pasted.append($0.id) }
+expect(firstPaste, .pasted(remaining: 2, skipped: 0), "pastes the first item and counts the rest")
+expect([pasted, queue.items.map(\.id), [queue.selected]], [["a"], ["b", "c"], ["b"]], "removes the pasted item and moves the selection on")
+queue.move(id: "c", by: -1)
+_ = try? queue.pasteNext(isAvailable: { _ in true }) { pasted.append($0.id) }
+expect(pasted, ["a", "c"], "pastes in the order shown after moving an item")
+
+struct WriteFailed: Error {}
+var failing = PasteQueue(items: [textItem("a"), textItem("b")], selected: "")
+let failedPaste = try? failing.pasteNext(isAvailable: { _ in true }) { _ in throw WriteFailed() }
+expect([failedPaste == nil ? "threw" : "returned", failing.items.map(\.id).joined()], ["threw", "ab"], "keeps the item when the pasteboard write fails")
+
+var gappy = PasteQueue(items: [textItem("gone"), textItem("b")], selected: "")
+expect(try? gappy.pasteNext(isAvailable: { $0.id != "gone" }) { _ in }, .pasted(remaining: 0, skipped: 1), "skips an item that is no longer available")
+var allGone = PasteQueue(items: [textItem("gone")], selected: "")
+expect(try? allGone.pasteNext(isAvailable: { _ in false }) { _ in }, .unavailable(skipped: 1), "reports a queue whose items are all gone")
+var empty = PasteQueue(items: [], selected: "")
+expect(try? empty.pasteNext(isAvailable: { _ in true }) { _ in }, .empty, "reports an empty queue")
+
+expect(
+    [QueuePaste.pasted(remaining: 2, skipped: 0), .pasted(remaining: 0, skipped: 0), .pasted(remaining: 1, skipped: 2), .empty].map(\.notice),
+    ["2 left", "Last item pasted", "1 left · 2 items no longer available", "Queue is empty"],
+    "says how many items are left"
+)
+expect(QueuePaste.unavailable(skipped: 1).didPaste, false, "sends no ⌘V when nothing was pasted")
+let queuePasteVariables = (queuePasteResult(true)["alfredworkflow"] as? JSON)?["variables"] as? JSON
+expect((queuePasteVariables?["ck_action"] as? String)?.hasPrefix("paste"), true, "lets the paste Conditional send ⌘V after a queue paste")
+let queueFailVariables = (queuePasteResult(false)["alfredworkflow"] as? JSON)?["variables"] as? JSON
+expect((queueFailVariables?["ck_action"] as? String)?.hasPrefix("paste"), false, "keeps the paste Conditional from sending ⌘V after a failed queue paste")
+
+expect(PasteQueue(items: [textItem("a"), textItem("b")], selected: "").mergedText, "a\n\nb", "merges text items with blank lines")
+expect(PasteQueue(items: [textItem("a"), imageItem], selected: "").mergedText, nil, "doesn't merge a queue holding an image")
+var mixedSession = Session()
+mixedSession.queue = [textItem("a"), imageItem]
+let mixedUpdate = queueUpdate(mixedSession)
+expect([(mixedUpdate["merge_button"] as? JSON)?["enabled"] as? Bool, (mixedUpdate["queue_paste_button"] as? JSON)?["enabled"] as? Bool], [false, true], "disables Merge and Paste for a mixed queue but not Paste")
+
+var clearing = Session()
+clearing.queue = [textItem("a")]
+clearing.queueVisible = true
+clearing.pasteQueue.clear()
+expect([clearing.queue.isEmpty, clearing.queueVisible], [true, false], "hides the queue view once the queue is empty")
+
+expect(
+    [commandChangesSession("warm", action: ""), commandChangesSession("finish", action: "paste"), commandChangesSession("finish", action: "paste-queue"), commandChangesSession("queue-next", action: "")],
+    [false, false, true, true],
+    "takes the session lock when a paste removes a queued item"
+)
+
+var timeline = PanelTimeline(duration: 1)
+let panelStart = Date(timeIntervalSince1970: 100)
+expect(timeline.receive(PanelNotice(seq: 1, text: "2 left"), now: panelStart), true, "shows a new notice")
+expect(timeline.receive(PanelNotice(seq: 1, text: "2 left"), now: panelStart), false, "ignores a notice it already shows")
+expect(timeline.isExpired(now: panelStart.addingTimeInterval(0.5)), false, "keeps the panel up for its duration")
+_ = timeline.receive(PanelNotice(seq: 2, text: "1 left"), now: panelStart.addingTimeInterval(0.9))
+expect(timeline.isExpired(now: panelStart.addingTimeInterval(1.5)), false, "extends the panel when another paste follows")
+expect(timeline.isExpired(now: panelStart.addingTimeInterval(2)), true, "hides the panel after the last notice's duration")
+
 exit(failures == 0 ? 0 : 1)

@@ -53,7 +53,7 @@ The handoff follows [0005](0005-alfred-helper-conventions.md#hand-off-to-the-wor
 
 ### Decision
 
-`paste`, `copy` and `quicklook` are finishing actions: they close the UI with a `finish` that sets `ck_action` and `ck_uid` and carries the text or the uid. `clipboard finish` overwrites `finish.last` with a trace line, and `recordFinishFailure` appends an error. `merge` joins the paste queue into one text and finishes as `paste-text`. `writeToPasteboard` reads all data (including the PNG conversion) before clearing the pasteboard, so a failure leaves the previous contents in place.
+`paste`, `copy` and `quicklook` are finishing actions: they close the UI with a `finish` that sets `ck_action` and `ck_uid` and carries the text or the uid. `clipboard finish` overwrites `finish.last` with a trace line, and `recordFinishFailure` appends an error. `merge` joins a text-only paste queue into one text and finishes as `paste-text`; `paste-queue` pastes the queue's first item ([Paste the queue one item at a time](#paste-the-queue-one-item-at-a-time)). `writeToPasteboard` reads all data (including the PNG conversion) before clearing the pasteboard, so a failure leaves the previous contents in place.
 
 ### Consequences
 
@@ -251,3 +251,55 @@ Each row gets a VoiceOver label with type, title, app, time and "pinned"/"edited
 ### Consequences
 
 - New icon-only states need a matching word in `accessibilityLabel`.
+
+## Paste the queue one item at a time
+
+- Status: accepted
+- Date: 2026-12-08
+- Code: `Sources/Queue.swift:QueueItem`, `Sources/Queue.swift:PasteQueue`, `Sources/Queue.swift:pasteQueued`, `Sources/Queue.swift:commandChangesSession`, `Sources/main.swift:dispatch`, `info.plist:queue-next`
+
+### Context
+
+- Pasting into several places, or several fields of a form, needs one item per paste, with the app in front between pastes; the window can't stay open for that.
+- A ⌘V posted by the helper doesn't reach the app ([0005](0005-alfred-helper-conventions.md#hand-off-to-the-workflow-with-finish)); Alfred's Dispatch Key Combo does.
+- Alfred sends ⌘V right after the hotkey's Run Script. With pass-through modifiers, the hotkey's modifiers are still held then, and the app would receive a different shortcut.
+- Images and files can be large and live in Alfred's data folder or on disk.
+
+### Decision
+
+- **Items:** a `QueueItem` stores the kind and the shown text (with edits applied) for text, the paths for files, and Alfred's data hash for images; images aren't copied. Items saved before kinds existed decode as text.
+- **Order:** ↩ in the queue view runs `queue-start`, which closes the UI with `finish` and `ck_action` `paste-queue`; the second hotkey runs `clipboard queue-next`, whose `alfredworkflow` output sets `ck_action` for the same Conditional and Dispatch Key Combo ⌘V. Both paste the first item, so there is no separate "started" state.
+- **Removal:** `PasteQueue.pasteNext` removes an item only after its pasteboard write succeeded; a failed write keeps it first and sets `ck_action` to `failed`, so no ⌘V is sent. An image or file that no longer exists is removed and counted as skipped.
+- **Lock:** `finish paste-queue` and `queue-next` change the session, so `commandChangesSession` makes them take the session lock; every other `finish` stays read-only.
+- **Merge:** Merge and Paste joins the queue only when every item is text.
+- **Trigger:** the second hotkey uses *Simulate modifier keys released* (`modsmode` 0), the mode Alfred's own paste-from-hotkey templates use ([0005](0005-alfred-helper-conventions.md#create-hotkeys-with-pass-through-modifiers)).
+
+### Consequences
+
+- A queued image is lost once Alfred's Clipboard History drops it; queued files follow their paths.
+- If ⌘V doesn't reach the app, the item is already removed: the helper can't observe the paste.
+- Each queued paste writes the pasteboard, so Alfred's Clipboard History records the item again, as for any paste.
+- A window that is open while the hotkey pastes shows the old queue until its next render.
+
+## Show the queue's progress in a separate panel process
+
+- Status: accepted
+- Date: 2026-12-08
+- Code: `Sources/Panel.swift:showPanel`, `Sources/Panel.swift:runPanel`, `Sources/Panel.swift:PanelTimeline`, `Sources/Store.swift:Paths.panelNotice`, `Sources/main.swift:panel`
+
+### Context
+
+- The hotkey's Run Script must return at once; Alfred waits until its output closes ([0006](0006-keyboard-lock.md#start-the-lock-as-a-detached-process-after-a-trial-tap)).
+- The panel must not take focus from the app being pasted into, and quick presses must not stack panels.
+
+### Decision
+
+- `showPanel` writes the text and a sequence number to `panel.json`, then starts `clipboard panel` detached (new session, `/dev/null` streams, close-on-exec) unless a running panel holds `panel.lock`.
+- The panel process holds `panel.lock`, polls `panel.json`, and shows each newer notice in a borderless, non-activating, status-level panel at the bottom of the screen under the pointer; it announces the text to VoiceOver. It quits a fixed time after the last notice.
+- Before quitting it releases the lock and reads `panel.json` once more, so a notice written meanwhile either keeps it running or starts a new panel.
+- The panel is a mode of the helper, not a second binary, and stays in Clipboard's `Sources/` rather than `alfredkit/`.
+
+### Consequences
+
+- The panel's text never contains queued content, only counts.
+- Keyboard Lock has its own copy of the detached spawn; move it to shared code only when a helper that uses `alfredkit/` needs it too.

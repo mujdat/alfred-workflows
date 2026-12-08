@@ -27,7 +27,7 @@ enum Kind: String {
 }
 
 enum Filter: String, CaseIterable {
-    case all, text, links, code, images, files, colors, pinned
+    case all, pinned, text, links, code, images, files, colors
 
     var pillName: String {
         switch self {

@@ -37,7 +37,7 @@ Scope: the whole repo: the Alfred 6 workflows in `workflows/`, the shared Swift 
 ### Triggers
 
 - Keywords are configurable through Workflow Configuration (`userconfigurationconfig` textfield and `"keyword": "{var:name}"`). Exceptions: Finder Path and Projects set their keyword on the trigger itself, so it has no separate default; their READMEs say which trigger holds it.
-- Hotkeys are created unset (`hotkey 0`, `hotmod 0`, `hotstring ""`; the owner's own assignments are then committed with `info.plist` and act as suggested defaults) with `modsmode: 2` (*Pass through modifier keys*; [ADR 0005](docs/adr/0005-alfred-helper-conventions.md#create-hotkeys-with-pass-through-modifiers)).
+- Hotkeys are created unset (`hotkey 0`, `hotmod 0`, `hotstring ""`; the owner's own assignments are then committed with `info.plist` and act as suggested defaults) with `modsmode: 2` (*Pass through modifier keys*; [ADR 0005](docs/adr/0005-alfred-helper-conventions.md#create-hotkeys-with-pass-through-modifiers)). A hotkey whose workflow sends keys right after it (Clipboard's Paste Queue hotkey) keeps `modsmode: 0`.
 
 ### Alfred UI Toolkit
 

@@ -99,7 +99,7 @@ Each UI event runs in its own helper process. Without serialization, a slower pr
 
 ### Decision
 
-`lockSession` takes an exclusive `flock` on `session.lock`, released when the process exits. Every command that may change the session takes it first. `warm` and `finish` (Processes: `finish` and `restart-wait`) only read the session: they neither take the lock nor save, so they never block interactive commands. Processes reads `ps` and `lsof` before locking ([0002](0002-processes-and-alfredkit.md#hold-the-session-lock-only-to-render)).
+`lockSession` takes an exclusive `flock` on `session.lock`, released when the process exits. Every command that may change the session takes it first. `warm` and `finish` (Processes: `finish` and `restart-wait`) only read the session: they neither take the lock nor save, so they never block interactive commands. Clipboard's `finish paste-queue` removes the pasted queue item, so it takes the lock (`commandChangesSession`). Processes reads `ps` and `lsof` before locking ([0002](0002-processes-and-alfredkit.md#hold-the-session-lock-only-to-render)).
 
 ### Consequences
 
@@ -268,12 +268,12 @@ A Hotkey trigger's **Trigger behaviour** defaults to *Simulate modifier keys rel
 
 ### Decision
 
-Every Hotkey trigger ships with `modsmode` 2, *Pass through modifier keys (Fastest)*: Appearance, Processes, Clipboard, Teleprompter, Emoji, Keyboard Lock and Espresso.
+Every Hotkey trigger ships with `modsmode` 2, *Pass through modifier keys (Fastest)*: Appearance, Processes, Clipboard, Teleprompter, Emoji, Keyboard Lock and Espresso. Exception: a hotkey whose workflow then sends keys itself keeps `modsmode` 0, *Simulate modifier keys released*: Clipboard's Paste Queue hotkey, which ends in a Dispatch Key Combo ⌘V ([0003](0003-clipboard.md#paste-the-queue-one-item-at-a-time)).
 
 ### Consequences
 
 - Keys pressed while the hotkey's modifiers are still held arrive with those modifiers.
-- A new Hotkey trigger must keep `modsmode` 2, or opening it feels slow.
+- A new Hotkey trigger must keep `modsmode` 2, or opening it feels slow, unless its workflow sends keys right after it.
 
 ## Read Workflow Configuration from prefs.plist, then info.plist
 

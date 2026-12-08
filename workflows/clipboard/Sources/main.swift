@@ -20,7 +20,7 @@ private func run(_ arguments: CommandArguments) throws -> JSON? {
     Paths.ensure()
 
     let command = try arguments.required(1)
-    let changesSession = command != "warm" && command != "finish"
+    let changesSession = commandChangesSession(command, action: arguments.optional(2))
 
     if changesSession {
         lockSession(Paths.sessionLock)
@@ -56,6 +56,14 @@ private func run(_ arguments: CommandArguments) throws -> JSON? {
         session.selected = visibleResults(entries, session: session).dropFirst(firstNew).first?.uid ?? ""
 
         return try rerender(entries)
+    }
+
+    func startQueue() -> JSON? {
+        guard !session.queue.isEmpty else {
+            return notice("The queue is empty")
+        }
+
+        return finishAction(queuePasteAction, text: "queue")["src"] as? JSON
     }
 
     func dispatch(_ arguments: CommandArguments) throws -> JSON? {
@@ -135,6 +143,10 @@ private func run(_ arguments: CommandArguments) throws -> JSON? {
             return previewUpdate(try findEntry(uid, session: session, pins: pins), session: session)
 
         case "enter":
+            if session.queueVisible {
+                return startQueue()
+            }
+
             let uid = try arguments.selectedUid(session)
 
             if uid == moreRowUid {
@@ -274,44 +286,31 @@ private func run(_ arguments: CommandArguments) throws -> JSON? {
         case "queue-add":
             let entry = try requireEntry(try arguments.selectedUid(session), session, pins)
 
-            guard entry.isTextual else {
-                return notice("The queue accepts text only")
+            guard let item = QueueItem(from: entry) else {
+                return notice("This entry can't be queued")
             }
 
-            session.queue.append(QueueItem(id: UUID().uuidString, text: entry.text))
+            session.pasteQueue.add(item)
 
             return try rerender()
 
         case "queue-move":
-            let id = try arguments.required(2)
-            let offset = try arguments.required(3) == "up" ? -1 : 1
-
             guard session.queueVisible else {
                 return [:]
             }
 
-            session.queueSelected = id
-
-            if let index = session.queue.firstIndex(where: { $0.id == id }),
-               session.queue.indices.contains(index + offset) {
-                session.queue.swapAt(index, index + offset)
-            }
+            session.pasteQueue.move(id: try arguments.required(2), by: try arguments.required(3) == "up" ? -1 : 1)
 
             return try rerender()
 
         case "queue-remove":
             let id = try arguments.required(2)
 
-            guard session.queueVisible, let index = session.queue.firstIndex(where: { $0.id == id }) else {
+            guard session.queueVisible, session.queue.contains(where: { $0.id == id }) else {
                 return [:]
             }
 
-            session.queue.remove(at: index)
-            session.queueSelected = session.queue.isEmpty ? "" : session.queue[min(index, session.queue.count - 1)].id
-
-            if session.queue.isEmpty {
-                session.queueVisible = false
-            }
+            session.pasteQueue.remove(id: id)
 
             return try rerender()
 
@@ -320,14 +319,27 @@ private func run(_ arguments: CommandArguments) throws -> JSON? {
 
             return try rerender()
 
+        case "queue-clear":
+            session.pasteQueue.clear()
+
+            return try rerender()
+
+        case "queue-start":
+            return startQueue()
+
+        case "queue-next":
+            return queuePasteResult(pasteQueued(&session))
+
         case "merge":
             guard !session.queue.isEmpty else {
                 return notice("The queue is empty")
             }
 
-            let text = session.queue.map(\.text).joined(separator: "\n\n")
-            session.queue = []
-            session.queueVisible = false
+            guard let text = session.pasteQueue.mergedText else {
+                return notice("Merge and Paste works on text only. Remove the images and files, or paste one at a time.")
+            }
+
+            session.pasteQueue.clear()
 
             return ["finish": ["args": escapePlaceholders(text), "variables": ["ck_action": "paste-text", "ck_uid": ""]]]
 
@@ -348,6 +360,8 @@ private func run(_ arguments: CommandArguments) throws -> JSON? {
                 writeTextToPasteboard(text)
             case "quicklook":
                 quickLook(try requireEntry(uid, session, pins))
+            case queuePasteAction:
+                return pasteQueued(&session) ? nil : queuePasteResult(false)
             default:
                 break
             }
@@ -365,12 +379,23 @@ private func run(_ arguments: CommandArguments) throws -> JSON? {
 
 let arguments = CommandArguments(values: CommandLine.arguments)
 
+if arguments.optional(1) == "panel" {
+    runPanel()
+}
+
 do {
     if let output = try run(arguments) {
         emit(output)
     }
 } catch {
     FileHandle.standardError.write(Data("clipboard: \(error)\n".utf8))
+
+    if arguments.optional(1) == "queue-next" {
+        recordFinishFailure(error)
+        showPanel(queuePasteFailedNotice)
+        emit(queuePasteResult(false))
+        exit(0)
+    }
 
     if arguments.optional(1) == "finish" {
         recordFinishFailure(error)

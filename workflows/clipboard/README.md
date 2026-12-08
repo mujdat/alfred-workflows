@@ -6,12 +6,14 @@ Searches, previews, pastes and transforms everything Alfred's Clipboard History 
 
 **Open:** hotkey you assign in Alfred Preferences → Workflows → Clipboard
 
+**Paste the next queued item:** Paste Queue hotkey you assign in Alfred Preferences → Workflows → Clipboard
+
 ## Using it
 
 | Shortcut | Action |
 |---|---|
-| ↩ | Paste the selected entry into the frontmost app; on "Show n more", load the next page |
-| ⌘↩ | Add to Paste Queue (text only) |
+| ↩ | Paste the selected entry into the frontmost app; on "Show n more", load the next page; in the Paste Queue, paste the first item |
+| ⌘↩ | Add to Paste Queue |
 | ⌘C | Copy |
 | ⌘E | Edit (kept until Alfred quits) |
 | ⇧⌘P | Pin or unpin (text only) |
@@ -21,19 +23,19 @@ Searches, previews, pastes and transforms everything Alfred's Clipboard History 
 | ⌘Y | Quick Look (images, and files still on disk) |
 | ⌘R | Revert an edit or transform |
 | ⇧⌘R | Reveal or hide a masked secret |
-| ⌘U | Show the Paste Queue (reorder, remove, Merge and Paste) |
+| ⌘U | Show the Paste Queue (reorder, remove, clear, paste) |
 | ⌥⌘↑ | Move the selected queue item up (queue shown) |
 | ⌥⌘↓ | Move the selected queue item down (queue shown) |
 | ⌥⌘⌫ | Remove the selected queue item (queue shown) |
 | ⌘K | All actions for the selected entry |
 | ⌘1 | Filter: All |
-| ⌘2 | Filter: Text |
-| ⌘3 | Filter: Links |
-| ⌘4 | Filter: Code |
-| ⌘5 | Filter: Images |
-| ⌘6 | Filter: Files |
-| ⌘7 | Filter: Colors |
-| ⌘8 | Filter: Pinned |
+| ⌘2 | Filter: Pinned |
+| ⌘3 | Filter: Text |
+| ⌘4 | Filter: Links |
+| ⌘5 | Filter: Code |
+| ⌘6 | Filter: Images |
+| ⌘7 | Filter: Files |
+| ⌘8 | Filter: Colors |
 | ↑ | Move the selection up |
 | ↓ | Move the selection down |
 | ⌘← | Move left in the image grid |
@@ -44,6 +46,17 @@ The filters are the same as the pills under the search field. Search matches eve
 The unfiltered list loads one page at a time and ends with a "Show n more" row; selecting it, or nearing the end of the page, loads the next one. Filters and search always show every match. The footer shows how many entries are loaded or how many match.
 
 Pins never expire: a pinned entry is kept in the workflow's own pin store and stays after Alfred's Clipboard History drops the original, until you unpin it.
+
+### Paste Queue
+
+The Paste Queue pastes several entries one after another, into the same app or different ones:
+
+1. Press ⌘↩ on each entry, in the order you want; text, images and files can all be queued.
+2. Press ⌘U to check the queue: reorder or remove items, or click Clear to empty it.
+3. Press ↩ (or click Paste): the window closes and the first item is pasted into the frontmost app.
+4. Press the Paste Queue hotkey for each next item; the window stays closed. A small panel at the bottom of the screen shows how many items are left, without taking focus.
+
+The queue ends after its last item. An image or file that is no longer available (Alfred dropped the image, or the file was deleted) is skipped, and the panel says so. Merge and Paste in the queue pastes all items at once as one text, joined with blank lines; it works only while the queue holds text alone. The queue is kept until Alfred quits.
 
 The window takes Alfred's theme; use a light and dark theme pair in Alfred Preferences → Appearance so it follows the system.
 
@@ -91,6 +104,8 @@ The first use builds the helper: a notification says so, and the window opens af
 A Toolkit window with a Swift helper, built like the others ([AGENTS.md](../../AGENTS.md#swift-helper-pattern)); this one differs in keeping the baked first screen fresh in the background: the LaunchAgent `dev.mujdat.clipboard.warm` runs `clipboard warm` whenever Alfred's `Databases` folder changes, which re-bakes the first screen and prepares thumbnails, previews and OCR text for new images. Paste and Copy run after the window closes: `finish` hands over to a Run Script (`clipboard finish`) that fills the pasteboard, and a Conditional passes paste on to a Dispatch Key Combo ⌘V.
 
 - `Sources/Store.swift`: reads Alfred's database, keeps pins and session state.
+- `Sources/Queue.swift`: the Paste Queue and pasting its next item.
+- `Sources/Panel.swift`: the panel that shows how many queued items are left; `clipboard panel` runs it as a separate background process.
 - `Sources/Render.swift`: turns entries into Toolkit updates.
 - `Sources/Native.swift`: pasteboard, OCR, thumbnails and Quick Look.
 - `Sources/Classify.swift`, `Sources/Secrets.swift`, `Sources/Transforms.swift`: types, secret detection, Clean Link and Join Wrapped Lines.
@@ -111,6 +126,7 @@ Everything stays on the machine, outside the repo, in folders `clipboard` create
 | Thumbnails, preview images, OCR text; deleted once Alfred drops the image | `<cache>/thumbs/`, `<cache>/previews/`, `<cache>/ocr/` |
 | Entry types and secret labels by content hash | `<cache>/kinds-v2.json` |
 | Last paste or copy after the window closed, with any error | `<cache>/finish.last` |
+| What the queue panel shows | `<cache>/panel.json`, `<cache>/panel.lock` |
 | Baked first screen | `<cache>/launch-screen/`; `clipboard.alfredui/cache` is a symlink to it, created by `clipboard` |
 
 ## Troubleshooting
@@ -120,6 +136,8 @@ The UI log is `~/Library/Application Support/Alfred/AlfredUI/Logs/clipboard.log`
 - **An action shows an error sheet:** the helper failed; the error also goes to stderr. Run `clipboard.alfredui/bin/clipboard render all "test"` in this folder to reproduce a render, with a query that differs from the last one (an unchanged query returns `{}`).
 - **↩ doesn't paste:** the paste or copy failed, or ⌘V didn't reach the app. `<cache>/finish.last` holds the last run and any error; if it is current and error-free, check the Conditional → Dispatch Key Combo wiring and Alfred's Accessibility permission.
 - **The first screen is stale:** the LaunchAgent isn't running. `launchctl print gui/$UID/dev.mujdat.clipboard.warm` should show `last exit code = 0` after a copy; if the agent is missing, run `./build.sh install` in this folder.
+- **The Paste Queue hotkey pastes nothing, or the app reacts as if a modifier were held:** its **Trigger behaviour** was changed. Set it back to *Simulate modifier keys released*: Alfred sends ⌘V right after the hotkey, so the hotkey's modifiers must be released first.
+- **The panel says "Couldn't paste":** the item couldn't be put on the pasteboard and stays first in the queue. `<cache>/finish.last` holds the error.
 - **Opening feels slow after editing the hotkey:** its **Trigger behaviour** changed. Set it back to *Pass through modifier keys (Fastest)*.
 
 ## Maintenance

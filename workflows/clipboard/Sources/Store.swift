@@ -13,6 +13,8 @@ enum Paths {
     static let session = cache.appending(path: "session.json")
     static let sessionLock = cache.appending(path: "session.lock")
     static let finishTrace = cache.appending(path: "finish.last")
+    static let panelNotice = cache.appending(path: "panel.json")
+    static let panelLock = cache.appending(path: "panel.lock")
     static let thumbnails = cache.appending(path: "thumbs")
     static let ocr = cache.appending(path: "ocr")
     static let previews = cache.appending(path: "previews")
@@ -114,11 +116,6 @@ func recordFinishFailure(_ error: Error) {
     handle.seekToEndOfFile()
     handle.write(Data("\(Date()) failed: \(error)\n".utf8))
     try? handle.close()
-}
-
-struct QueueItem: Codable {
-    var id: String
-    var text: String
 }
 
 struct Session: Codable {
