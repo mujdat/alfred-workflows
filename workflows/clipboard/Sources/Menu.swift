@@ -18,8 +18,11 @@ func actionMenuItems(for entry: Entry, queueCount: Int) -> [MenuItem] {
         MenuItem(title: "Copy to Clipboard", shortcut: "⌘C", command: "copy"),
     ]
 
-    if entry.isTextual {
+    if QueueItem(from: entry) != nil {
         items.append(MenuItem(title: "Add to Queue", shortcut: "⌘↵", command: "queue-add"))
+    }
+
+    if entry.isTextual {
         items.append(MenuItem(title: "Edit…", shortcut: "⌘E", command: "edit"))
 
         if entry.isSecret {
@@ -52,6 +55,7 @@ func actionMenuItems(for entry: Entry, queueCount: Int) -> [MenuItem] {
     }
 
     if queueCount > 0 {
+        items.append(MenuItem(title: "Clear Queue", shortcut: "", command: "queue-clear"))
         items.append(MenuItem(title: "Show Queue (\(queueCount))", shortcut: "⌘U", command: "queue-toggle"))
     }
 
@@ -73,7 +77,7 @@ func actionPanelRow(_ item: MenuItem) -> JSON {
         "name.text": item.title,
         "keys.text": item.shortcut.replacingOccurrences(of: returnGlyph, with: ""),
         "ret.hidden": !item.shortcut.contains(returnGlyph),
-        "cell.accessibility": ["label": "\(item.title), \(spoken(item.shortcut))"],
+        "cell.accessibility": ["label": item.shortcut.isEmpty ? item.title : "\(item.title), \(spoken(item.shortcut))"],
     ]
 }
 

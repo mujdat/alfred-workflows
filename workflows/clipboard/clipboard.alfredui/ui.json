@@ -231,7 +231,7 @@
             "src": "bin/clipboard",
             "args": [
               "filter",
-              "text"
+              "pinned"
             ]
           }
         },
@@ -242,7 +242,7 @@
             "src": "bin/clipboard",
             "args": [
               "filter",
-              "links"
+              "text"
             ]
           }
         },
@@ -253,7 +253,7 @@
             "src": "bin/clipboard",
             "args": [
               "filter",
-              "code"
+              "links"
             ]
           }
         },
@@ -264,7 +264,7 @@
             "src": "bin/clipboard",
             "args": [
               "filter",
-              "images"
+              "code"
             ]
           }
         },
@@ -275,7 +275,7 @@
             "src": "bin/clipboard",
             "args": [
               "filter",
-              "files"
+              "images"
             ]
           }
         },
@@ -286,7 +286,7 @@
             "src": "bin/clipboard",
             "args": [
               "filter",
-              "colors"
+              "files"
             ]
           }
         },
@@ -297,7 +297,7 @@
             "src": "bin/clipboard",
             "args": [
               "filter",
-              "pinned"
+              "colors"
             ]
           }
         },
@@ -668,7 +668,7 @@
                     },
                     {
                       "type": "label",
-                      "text": "Merged with blank lines",
+                      "text": "Pastes one at a time",
                       "colour": "secondaryLabelColor",
                       "font": {
                         "size": "small"
@@ -693,7 +693,7 @@
                     {
                       "type": "dataview",
                       "id": "queue_list",
-                      "placeholder": "Add text entries with ⌘↵",
+                      "placeholder": "Add entries with ⌘↵",
                       "spacing": 2,
                       "cell": {
                         "height": 36,
@@ -876,11 +876,29 @@
                     },
                     {
                       "type": "button",
+                      "id": "queue_clear_button",
+                      "text": "Clear",
+                      "bordershape": "capsule",
+                      "effect": "glass",
+                      "events": [
+                        {
+                          "triggers": "actioned",
+                          "action": {
+                            "type": "script",
+                            "src": "bin/clipboard",
+                            "args": [
+                              "queue-clear"
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "button",
                       "id": "merge_button",
                       "text": "Merge and Paste",
                       "bordershape": "capsule",
                       "effect": "glass",
-                      "contenttintcolour": "controlAccentColor",
                       "events": [
                         {
                           "triggers": "actioned",
@@ -889,6 +907,28 @@
                             "src": "bin/clipboard",
                             "args": [
                               "merge"
+                            ]
+                          }
+                        }
+                      ],
+                      "tooltip": "Pastes all text items at once, joined with blank lines"
+                    },
+                    {
+                      "type": "button",
+                      "id": "queue_paste_button",
+                      "text": "Paste",
+                      "bordershape": "capsule",
+                      "effect": "glass",
+                      "contenttintcolour": "controlAccentColor",
+                      "tooltip": "Pastes the first item; the queue hotkey pastes the next",
+                      "events": [
+                        {
+                          "triggers": "actioned",
+                          "action": {
+                            "type": "script",
+                            "src": "bin/clipboard",
+                            "args": [
+                              "queue-start"
                             ]
                           }
                         }

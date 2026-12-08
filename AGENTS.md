@@ -72,7 +72,7 @@ The Toolkit's reference is [Alfred's UI docs](https://www.alfredapp.com/help/alf
 - `autoselect` exists only for partial edits under `data.modify`.
 - A sheet's root ignores its size: wrap content with `sizedSheet`.
 - A `finish` sent from a sheet leaves the window open; close the sheet in the same response.
-- A ⌘V posted by the helper never reaches the target app. Paste = `finish` → Run Script fills the pasteboard → Conditional `{var:<prefix>_action} =~ ^paste` → Dispatch Key Combo ⌘V. On failure the Run Script prints `{"alfredworkflow": {"variables": {"<prefix>_action": "failed"}}}` so ⌘V is skipped.
+- While the Toolkit window is open, a ⌘V posted by the helper never reaches the target app. Paste = `finish` → Run Script fills the pasteboard → Conditional `{var:<prefix>_action} =~ ^paste` → Dispatch Key Combo ⌘V. On failure the Run Script prints `{"alfredworkflow": {"variables": {"<prefix>_action": "failed"}}}` so ⌘V is skipped. From a hotkey with no Alfred window open, the helper may post ⌘V itself with explicit flags (Clipboard's `postPasteShortcut`).
 - Content can't be added to an open sheet: pre-create hidden slots and fill them with updates (Teleprompter's variable chips).
 - No per-word colors anywhere; Markdown has no color syntax. Inline code is the only distinct inline style. Colored things must be views with backgrounds.
 - `markdownarea` draws list bullets itself and sometimes draws them square right after its text is replaced (seen right after a list's text was replaced); the next redraw makes them round. It's Alfred's, not the text's: don't try to fix it from the helper.

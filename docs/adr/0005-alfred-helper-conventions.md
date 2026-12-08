@@ -99,7 +99,7 @@ Each UI event runs in its own helper process. Without serialization, a slower pr
 
 ### Decision
 
-`lockSession` takes an exclusive `flock` on `session.lock`, released when the process exits. Every command that may change the session takes it first. `warm` and `finish` (Processes: `finish` and `restart-wait`) only read the session: they neither take the lock nor save, so they never block interactive commands. Processes reads `ps` and `lsof` before locking ([0002](0002-processes-and-alfredkit.md#hold-the-session-lock-only-to-render)).
+`lockSession` takes an exclusive `flock` on `session.lock`, released when the process exits. Every command that may change the session takes it first. `warm` and `finish` (Processes: `finish` and `restart-wait`) only read the session: they neither take the lock nor save, so they never block interactive commands. Clipboard's `finish paste-queue` removes the pasted queue item, so it takes the lock (`commandChangesSession`). Processes reads `ps` and `lsof` before locking ([0002](0002-processes-and-alfredkit.md#hold-the-session-lock-only-to-render)).
 
 ### Consequences
 
@@ -268,7 +268,7 @@ A Hotkey trigger's **Trigger behaviour** defaults to *Simulate modifier keys rel
 
 ### Decision
 
-Every Hotkey trigger ships with `modsmode` 2, *Pass through modifier keys (Fastest)*: Appearance, Processes, Clipboard, Teleprompter, Emoji, Keyboard Lock and Espresso.
+Every Hotkey trigger ships with `modsmode` 2, *Pass through modifier keys (Fastest)*: Appearance, Processes, Clipboard, Teleprompter, Emoji, Keyboard Lock and Espresso. A hotkey whose workflow sends keys right away posts them with explicit flags, so held modifiers don't leak in (Clipboard's Paste Queue hotkey, [0003](0003-clipboard.md#paste-the-queue-one-item-at-a-time)).
 
 ### Consequences
 

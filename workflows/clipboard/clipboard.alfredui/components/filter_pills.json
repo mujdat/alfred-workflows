@@ -48,6 +48,40 @@
     },
     {
       "type": "button",
+      "id": "pill_pinned",
+      "text": "Pinned",
+      "bordershape": "capsule",
+      "bordered": false,
+      "font": {
+        "size": 13
+      },
+      "tooltip": "Show pinned (⌘2)",
+      "accessibility": {
+        "label": "Pinned"
+      },
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "filter",
+              "pinned"
+            ]
+          }
+        }
+      ],
+      "effect": "default",
+      "constraints": {
+        "size": {
+          "width": 76,
+          "height": 24
+        }
+      }
+    },
+    {
+      "type": "button",
       "id": "pill_text",
       "text": "Text",
       "bordershape": "capsule",
@@ -55,7 +89,7 @@
       "font": {
         "size": 13
       },
-      "tooltip": "Show text (⌘2)",
+      "tooltip": "Show text (⌘3)",
       "accessibility": {
         "label": "Text"
       },
@@ -89,7 +123,7 @@
       "font": {
         "size": 13
       },
-      "tooltip": "Show links (⌘3)",
+      "tooltip": "Show links (⌘4)",
       "accessibility": {
         "label": "Links"
       },
@@ -123,7 +157,7 @@
       "font": {
         "size": 13
       },
-      "tooltip": "Show code (⌘4)",
+      "tooltip": "Show code (⌘5)",
       "accessibility": {
         "label": "Code"
       },
@@ -157,7 +191,7 @@
       "font": {
         "size": 13
       },
-      "tooltip": "Show images (⌘5)",
+      "tooltip": "Show images (⌘6)",
       "accessibility": {
         "label": "Images"
       },
@@ -191,7 +225,7 @@
       "font": {
         "size": 13
       },
-      "tooltip": "Show files (⌘6)",
+      "tooltip": "Show files (⌘7)",
       "accessibility": {
         "label": "Files"
       },
@@ -225,7 +259,7 @@
       "font": {
         "size": 13
       },
-      "tooltip": "Show colors (⌘7)",
+      "tooltip": "Show colors (⌘8)",
       "accessibility": {
         "label": "Colors"
       },
@@ -246,40 +280,6 @@
       "constraints": {
         "size": {
           "width": 74,
-          "height": 24
-        }
-      }
-    },
-    {
-      "type": "button",
-      "id": "pill_pinned",
-      "text": "Pinned",
-      "bordershape": "capsule",
-      "bordered": false,
-      "font": {
-        "size": 13
-      },
-      "tooltip": "Show pinned (⌘8)",
-      "accessibility": {
-        "label": "Pinned"
-      },
-      "events": [
-        {
-          "triggers": "actioned",
-          "action": {
-            "type": "script",
-            "src": "bin/clipboard",
-            "args": [
-              "filter",
-              "pinned"
-            ]
-          }
-        }
-      ],
-      "effect": "default",
-      "constraints": {
-        "size": {
-          "width": 76,
           "height": 24
         }
       }

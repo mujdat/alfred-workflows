@@ -1,6 +1,6 @@
 import Foundation
 
-enum Kind: String {
+enum Kind: String, Codable {
     case text, link, code, image, file, color
 
     var label: String {
@@ -27,7 +27,7 @@ enum Kind: String {
 }
 
 enum Filter: String, CaseIterable {
-    case all, text, links, code, images, files, colors, pinned
+    case all, pinned, text, links, code, images, files, colors
 
     var pillName: String {
         switch self {

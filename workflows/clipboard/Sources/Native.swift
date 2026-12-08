@@ -152,3 +152,61 @@ func quickLook(_ entry: Entry) {
     try? process.run()
     process.waitUntilExit()
 }
+
+let queuePasteFailedNotice = "Couldn't paste"
+
+func isAvailable(_ item: QueueItem) -> Bool {
+    let entry = item.entry
+
+    switch item.kind {
+    case .image:
+        return entry.imagePath.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+    case .file:
+        return entry.filePaths.contains { FileManager.default.fileExists(atPath: $0) }
+    default:
+        return true
+    }
+}
+
+private let vKeyCode: CGKeyCode = 9
+
+func postPasteShortcut() -> Bool {
+    guard AXIsProcessTrusted(),
+          let source = CGEventSource(stateID: .privateState),
+          let down = CGEvent(keyboardEventSource: source, virtualKey: vKeyCode, keyDown: true),
+          let up = CGEvent(keyboardEventSource: source, virtualKey: vKeyCode, keyDown: false)
+    else {
+        return false
+    }
+
+    down.flags = .maskCommand
+    up.flags = .maskCommand
+    down.post(tap: .cghidEventTap)
+    up.post(tap: .cghidEventTap)
+
+    return true
+}
+
+func pasteNextQueued() -> QueueNextOutcome {
+    lockSession(Paths.sessionLock)
+    var session = Session.load()
+    let outcome = pasteQueued(&session, postsShortcut: true)
+    session.save()
+
+    return outcome
+}
+
+func pasteQueued(_ session: inout Session, postsShortcut: Bool) -> QueueNextOutcome {
+    do {
+        let result = try session.pasteQueue.pasteNext(isAvailable: isAvailable) { try writeToPasteboard($0.entry) }
+        let outcome: QueueNextOutcome = !result.didPaste ? .failed : postsShortcut && postPasteShortcut() ? .pasted : .needsPasteShortcut
+        showHUD(result.notice)
+
+        return outcome
+    } catch {
+        recordFinishFailure(error)
+        showHUD(queuePasteFailedNotice)
+
+        return .failed
+    }
+}
