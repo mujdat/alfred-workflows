@@ -101,7 +101,7 @@ The first use builds the helper: a notification says so, and the window opens af
 
 ## How it works
 
-A Toolkit window with a Swift helper, built like the others ([AGENTS.md](../../AGENTS.md#swift-helper-pattern)); this one differs in keeping the baked first screen fresh in the background: the LaunchAgent `dev.mujdat.clipboard.warm` runs `clipboard warm` whenever Alfred's `Databases` folder changes, which re-bakes the first screen and prepares thumbnails, previews and OCR text for new images. Paste and Copy run after the window closes: `finish` hands over to a Run Script (`clipboard finish`) that fills the pasteboard, and a Conditional passes paste on to a Dispatch Key Combo ⌘V.
+A Toolkit window with a Swift helper, built like the others ([AGENTS.md](../../AGENTS.md#swift-helper-pattern)); this one differs in keeping the baked first screen fresh in the background: the LaunchAgent `dev.mujdat.clipboard.warm` runs `clipboard warm` whenever Alfred's `Databases` folder changes, which re-bakes the first screen and prepares thumbnails, previews and OCR text for new images. Paste and Copy run after the window closes: `finish` hands over to a Run Script (`clipboard finish`) that fills the pasteboard, and a Conditional passes paste on to a Dispatch Key Combo ⌘V. The Paste Queue hotkey skips the window: `clipboard queue-next` fills the pasteboard and sends ⌘V itself.
 
 - `Sources/Store.swift`: reads Alfred's database, keeps pins and session state.
 - `Sources/Queue.swift`: the Paste Queue and pasting its next item.
@@ -136,7 +136,7 @@ The UI log is `~/Library/Application Support/Alfred/AlfredUI/Logs/clipboard.log`
 - **An action shows an error sheet:** the helper failed; the error also goes to stderr. Run `clipboard.alfredui/bin/clipboard render all "test"` in this folder to reproduce a render, with a query that differs from the last one (an unchanged query returns `{}`).
 - **↩ doesn't paste:** the paste or copy failed, or ⌘V didn't reach the app. `<cache>/finish.last` holds the last run and any error; if it is current and error-free, check the Conditional → Dispatch Key Combo wiring and Alfred's Accessibility permission.
 - **The first screen is stale:** the LaunchAgent isn't running. `launchctl print gui/$UID/dev.mujdat.clipboard.warm` should show `last exit code = 0` after a copy; if the agent is missing, run `./build.sh install` in this folder.
-- **The Paste Queue hotkey pastes nothing, or the app reacts as if a modifier were held:** its **Trigger behaviour** was changed. Set it back to *Simulate modifier keys released*.
+- **The Paste Queue hotkey pastes nothing, or the app reacts as if a modifier were held:** Alfred lacks Accessibility, so the helper can't send ⌘V and Alfred's fallback ⌘V picks up the held modifiers. Allow Alfred in System Settings → Privacy & Security → **Accessibility**.
 - **The panel says "Couldn't paste":** the item couldn't be put on the pasteboard and stays first in the queue. `<cache>/finish.last` holds the error.
 - **Opening feels slow after editing the hotkey:** its **Trigger behaviour** changed. Set it back to *Pass through modifier keys (Fastest)*.
 

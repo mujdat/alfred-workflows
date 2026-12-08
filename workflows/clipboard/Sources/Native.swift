@@ -168,16 +168,45 @@ func isAvailable(_ item: QueueItem) -> Bool {
     }
 }
 
-func pasteQueued(_ session: inout Session) -> Bool {
+private let vKeyCode: CGKeyCode = 9
+
+func postPasteShortcut() -> Bool {
+    guard AXIsProcessTrusted(),
+          let source = CGEventSource(stateID: .privateState),
+          let down = CGEvent(keyboardEventSource: source, virtualKey: vKeyCode, keyDown: true),
+          let up = CGEvent(keyboardEventSource: source, virtualKey: vKeyCode, keyDown: false)
+    else {
+        return false
+    }
+
+    down.flags = .maskCommand
+    up.flags = .maskCommand
+    down.post(tap: .cghidEventTap)
+    up.post(tap: .cghidEventTap)
+
+    return true
+}
+
+func pasteNextQueued() -> QueueNextOutcome {
+    lockSession(Paths.sessionLock)
+    var session = Session.load()
+    let outcome = pasteQueued(&session, postsShortcut: true)
+    session.save()
+
+    return outcome
+}
+
+func pasteQueued(_ session: inout Session, postsShortcut: Bool) -> QueueNextOutcome {
     do {
         let result = try session.pasteQueue.pasteNext(isAvailable: isAvailable) { try writeToPasteboard($0.entry) }
+        let outcome: QueueNextOutcome = !result.didPaste ? .failed : postsShortcut && postPasteShortcut() ? .pasted : .needsPasteShortcut
         showHUD(result.notice)
 
-        return result.didPaste
+        return outcome
     } catch {
         recordFinishFailure(error)
         showHUD(queuePasteFailedNotice)
 
-        return false
+        return .failed
     }
 }

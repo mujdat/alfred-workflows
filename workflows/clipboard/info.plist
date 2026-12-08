@@ -380,7 +380,7 @@ fi</string>
 				<key>leftcursor</key>
 				<false/>
 				<key>modsmode</key>
-				<integer>0</integer>
+				<integer>2</integer>
 				<key>relatedAppsMode</key>
 				<integer>0</integer>
 			</dict>
@@ -401,7 +401,7 @@ fi</string>
 				<key>script</key>
 				<string>helper=./clipboard.alfredui/bin/clipboard
 [[ -x $helper ]] || ./build.sh ready &gt;/dev/null 2&gt;&amp;1 || exit
-$helper queue-next</string>
+exec $helper queue-next</string>
 				<key>scriptargtype</key>
 				<integer>1</integer>
 				<key>scriptfile</key>

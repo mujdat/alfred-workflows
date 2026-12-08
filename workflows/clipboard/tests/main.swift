@@ -279,8 +279,10 @@ expect(QueuePaste.nothing(skipped: 1).didPaste, false, "sends no ⌘V when nothi
 func ckAction(_ result: JSON) -> String? {
     ((result["alfredworkflow"] as? JSON)?["variables"] as? JSON)?["ck_action"] as? String
 }
-expect(ckAction(queuePasteResult(true)), queuePasteAction, "hands a queue paste to the paste Conditional")
-expect(ckAction(queuePasteResult(false)), ckAction(finishFailed), "reports a failed queue paste like any failed finish")
+expect(ckAction(queueNextResult(.needsPasteShortcut)), queuePasteAction, "has Alfred send ⌘V when the helper couldn't")
+expect(ckAction(queueNextResult(.needsPasteShortcut))?.hasPrefix("paste"), true, "matches the paste Conditional when Alfred must send ⌘V")
+expect(ckAction(queueNextResult(.pasted))?.hasPrefix("paste"), false, "keeps Alfred from sending a second ⌘V after the helper sent one")
+expect(ckAction(queueNextResult(.failed)), ckAction(finishFailed), "reports a failed queue paste like any failed finish")
 
 expect(PasteQueue(items: [textItem("a"), textItem("b")]).mergedText, "a\n\nb", "merges text items with blank lines")
 expect(PasteQueue(items: [textItem("a"), imageItem]).mergedText, nil, "doesn't merge a queue holding an image")

@@ -33,8 +33,16 @@ struct CommandArguments {
 let queuePasteAction = "paste-queue"
 let finishFailed: JSON = ["alfredworkflow": ["arg": "", "variables": ["ck_action": "failed"]]]
 
-func queuePasteResult(_ didPaste: Bool) -> JSON {
-    didPaste ? ["alfredworkflow": ["arg": "", "variables": ["ck_action": queuePasteAction]]] : finishFailed
+enum QueueNextOutcome {
+    case pasted, needsPasteShortcut, failed
+}
+
+func queueNextResult(_ outcome: QueueNextOutcome) -> JSON {
+    switch outcome {
+    case .pasted: ["alfredworkflow": ["arg": "", "variables": ["ck_action": "done"]]]
+    case .needsPasteShortcut: ["alfredworkflow": ["arg": "", "variables": ["ck_action": queuePasteAction]]]
+    case .failed: finishFailed
+    }
 }
 
 func commandChangesSession(_ command: String, action: String) -> Bool {

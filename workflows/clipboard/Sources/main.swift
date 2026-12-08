@@ -327,9 +327,6 @@ private func run(_ arguments: CommandArguments) throws -> JSON? {
         case "queue-start":
             return startQueue()
 
-        case "queue-next":
-            return queuePasteResult(pasteQueued(&session))
-
         case "merge":
             guard !session.pasteQueue.isEmpty else {
                 return notice(queueEmptyNotice)
@@ -361,7 +358,7 @@ private func run(_ arguments: CommandArguments) throws -> JSON? {
             case "quicklook":
                 quickLook(try requireEntry(uid, session, pins))
             case queuePasteAction:
-                return pasteQueued(&session) ? nil : finishFailed
+                return pasteQueued(&session, postsShortcut: false) == .needsPasteShortcut ? nil : finishFailed
             default:
                 break
             }
@@ -383,6 +380,11 @@ if arguments.optional(1) == "hud" {
     runHUD()
 }
 
+if arguments.optional(1) == "queue-next" {
+    emit(queueNextResult(pasteNextQueued()))
+    exit(0)
+}
+
 do {
     if let output = try run(arguments) {
         emit(output)
@@ -390,13 +392,8 @@ do {
 } catch {
     FileHandle.standardError.write(Data("clipboard: \(error)\n".utf8))
 
-    if ["finish", "queue-next"].contains(arguments.optional(1)) {
+    if arguments.optional(1) == "finish" {
         recordFinishFailure(error)
-
-        if arguments.optional(1) == "queue-next" {
-            showHUD(queuePasteFailedNotice)
-        }
-
         emit(finishFailed)
         exit(0)
     }
