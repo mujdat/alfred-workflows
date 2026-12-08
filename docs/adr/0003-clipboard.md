@@ -256,7 +256,7 @@ Each row gets a VoiceOver label with type, title, app, time and "pinned"/"edited
 
 - Status: accepted
 - Date: 2026-12-08
-- Code: `Sources/Queue.swift:QueueItem`, `Sources/Queue.swift:PasteQueue`, `Sources/Queue.swift:pasteQueued`, `Sources/Queue.swift:commandChangesSession`, `Sources/main.swift:dispatch`, `info.plist:queue-next`
+- Code: `Sources/Queue.swift:QueueItem`, `Sources/Queue.swift:PasteQueue`, `Sources/Native.swift:pasteQueued`, `Sources/Native.swift:isAvailable`, `Sources/Arguments.swift:commandChangesSession`, `Sources/Arguments.swift:queuePasteResult`, `Sources/main.swift:startQueue`, `info.plist:queue-next`
 
 ### Context
 
@@ -269,7 +269,7 @@ Each row gets a VoiceOver label with type, title, app, time and "pinned"/"edited
 
 - **Items:** a `QueueItem` stores the kind and the shown text (with edits applied) for text, the paths for files, and Alfred's data hash for images; images aren't copied. Items saved before kinds existed decode as text.
 - **Order:** ↩ in the queue view runs `queue-start`, which closes the UI with `finish` and `ck_action` `paste-queue`; the second hotkey runs `clipboard queue-next`, whose `alfredworkflow` output sets `ck_action` for the same Conditional and Dispatch Key Combo ⌘V. Both paste the first item, so there is no separate "started" state.
-- **Removal:** `PasteQueue.pasteNext` removes an item only after its pasteboard write succeeded; a failed write keeps it first and sets `ck_action` to `failed`, so no ⌘V is sent. An image or file that no longer exists is removed and counted as skipped.
+- **Removal:** `PasteQueue.pasteNext` removes an item only after its pasteboard write succeeded (`isAvailable` checks images and files first); a failed write keeps it first and sets `ck_action` to `failed`, so no ⌘V is sent. An image or file that no longer exists is removed and counted as skipped.
 - **Lock:** `finish paste-queue` and `queue-next` change the session, so `commandChangesSession` makes them take the session lock; every other `finish` stays read-only.
 - **Merge:** Merge and Paste joins the queue only when every item is text.
 - **Trigger:** the second hotkey uses *Simulate modifier keys released* (`modsmode` 0), the mode Alfred's own paste-from-hotkey templates use ([0005](0005-alfred-helper-conventions.md#create-hotkeys-with-pass-through-modifiers)).
@@ -281,25 +281,25 @@ Each row gets a VoiceOver label with type, title, app, time and "pinned"/"edited
 - Each queued paste writes the pasteboard, so Alfred's Clipboard History records the item again, as for any paste.
 - A window that is open while the hotkey pastes shows the old queue until its next render.
 
-## Show the queue's progress in a separate panel process
+## Show the queue's progress in a separate HUD process
 
 - Status: accepted
 - Date: 2026-12-08
-- Code: `Sources/Panel.swift:showPanel`, `Sources/Panel.swift:runPanel`, `Sources/Panel.swift:PanelTimeline`, `Sources/Store.swift:Paths.panelNotice`, `Sources/main.swift:panel`
+- Code: `Sources/HUD.swift:showHUD`, `Sources/HUD.swift:runHUD`, `Sources/HUD.swift:HUDTimeline`, `Sources/HUD.swift:HUDWindow`, `Sources/HUD.swift:spawnDetached`, `Sources/Store.swift:Paths.hudMessage`, `Sources/Store.swift:Paths.hudLock`
 
 ### Context
 
 - The hotkey's Run Script must return at once; Alfred waits until its output closes ([0006](0006-keyboard-lock.md#start-the-lock-as-a-detached-process-after-a-trial-tap)).
-- The panel must not take focus from the app being pasted into, and quick presses must not stack panels.
+- The HUD must not take focus from the app being pasted into, and quick presses must not stack HUDs.
 
 ### Decision
 
-- `showPanel` writes the text and a sequence number to `panel.json`, then starts `clipboard panel` detached (new session, `/dev/null` streams, close-on-exec) unless a running panel holds `panel.lock`.
-- The panel process holds `panel.lock`, polls `panel.json`, and shows each newer notice in a borderless, non-activating, status-level panel at the bottom of the screen under the pointer; it announces the text to VoiceOver. It quits a fixed time after the last notice.
-- Before quitting it releases the lock and reads `panel.json` once more, so a notice written meanwhile either keeps it running or starts a new panel.
-- The panel is a mode of the helper, not a second binary, and stays in Clipboard's `Sources/` rather than `alfredkit/`.
+- `showHUD` writes the text and a sequence number to `hud.json`, then starts `clipboard hud` detached (new session, `/dev/null` streams, close-on-exec) unless a running HUD holds `hud.lock`.
+- The HUD process holds `hud.lock`, polls `hud.json`, and shows each newer message in a borderless, non-activating, status-level panel at the bottom of the screen under the pointer; it announces the text to VoiceOver. It quits a fixed time after the last message.
+- Before quitting it releases the lock and reads `hud.json` once more, so a message written meanwhile either keeps it running or starts a new HUD.
+- The HUD is a mode of the helper, not a second binary, and stays in Clipboard's `Sources/` rather than `alfredkit/`.
 
 ### Consequences
 
-- The panel's text never contains queued content, only counts.
+- The HUD's text never contains queued content, only counts and outcomes.
 - Keyboard Lock has its own copy of the detached spawn; move it to shared code only when a helper that uses `alfredkit/` needs it too.

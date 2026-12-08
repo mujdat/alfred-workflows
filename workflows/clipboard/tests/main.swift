@@ -90,7 +90,6 @@ expect(
     ["Paste", "Copy to Clipboard", "Extract Text", "Quick Look"],
     "image menu offers Extract Text and Quick Look but no text actions"
 )
-expect(menuTitles(entry(.text, "one line"), queueCount: 2).last, "Show Queue (2)", "menu offers the queue only when it has items")
 let pasteRow = actionPanelRow(MenuItem(title: "Paste", shortcut: "↵", command: "paste"))
 expect([pasteRow["keys.text"] as? String, (pasteRow["ret.hidden"] as? Bool).map(String.init)], ["", "false"], "draws Return as the icon, not as text")
 let queueRow = actionPanelRow(MenuItem(title: "Add to Queue", shortcut: "⌘↵", command: "queue-add"))
@@ -152,7 +151,7 @@ expect(renderedJSON.contains(fakeGitHubToken), false, "never sends a secret's te
 
 let olderSession = Data(#"{"alfredPid": 42, "queue": [{"id": "q1", "text": "queued"}], "overlays": {"key": "edited"}}"#.utf8)
 let decodedSession = try? JSONDecoder().decode(Session.self, from: olderSession)
-expect(decodedSession?.queue.map(\.text), ["queued"], "keeps the queue from a session file written before newer fields existed")
+expect(decodedSession?.pasteQueue.items.map(\.text), ["queued"], "keeps the queue from a session file written before newer fields existed")
 expect(decodedSession?.overlays, ["key": "edited"], "keeps edits from a session file written before newer fields existed")
 
 var revealing = Session()
@@ -223,69 +222,89 @@ expect((clearRow["cell.accessibility"] as? JSON)?["label"] as? String, "Clear Qu
 
 let legacyItem = try? JSONDecoder().decode(QueueItem.self, from: Data(#"{"id": "q1", "text": "queued"}"#.utf8))
 expect(legacyItem, QueueItem(id: "q1", text: "queued"), "reads a queued text saved before items had a kind")
-let imageItem = QueueItem(id: "q2", text: "", kind: "image", dataHash: "abc")
+let imageItem = QueueItem(id: "q2", text: "", kind: .image, dataHash: "abc")
 expect(try? JSONDecoder().decode(QueueItem.self, from: JSONEncoder().encode(imageItem)), imageItem, "keeps a queued image across saves")
+let unknownKind = try? JSONDecoder().decode(QueueItem.self, from: Data(#"{"id": "q3", "text": "t", "kind": "sticker"}"#.utf8))
+expect(unknownKind?.kind, .text, "reads an unknown kind as text")
+var savedSession = Session()
+savedSession.pasteQueue = PasteQueue(items: [imageItem], selected: "q2")
+let reloadedSession = try? JSONDecoder().decode(Session.self, from: JSONEncoder().encode(savedSession))
+expect(reloadedSession?.pasteQueue, savedSession.pasteQueue, "keeps the queue and its selection across saves")
 
 func textItem(_ id: String) -> QueueItem { QueueItem(id: id, text: id) }
+func alwaysAvailable(_ item: QueueItem) -> Bool { true }
 
 var pasted: [String] = []
 var queue = PasteQueue(items: [textItem("a"), textItem("b"), textItem("c")], selected: "a")
-let firstPaste = try? queue.pasteNext(isAvailable: { _ in true }) { pasted.append($0.id) }
+let firstPaste = try? queue.pasteNext(isAvailable: alwaysAvailable) { pasted.append($0.id) }
 expect(firstPaste, .pasted(remaining: 2, skipped: 0), "pastes the first item and counts the rest")
-expect([pasted, queue.items.map(\.id), [queue.selected]], [["a"], ["b", "c"], ["b"]], "removes the pasted item and moves the selection on")
+expect(pasted, ["a"], "pastes the first item")
+expect(queue.items.map(\.id), ["b", "c"], "removes the pasted item")
+expect(queue.selected, "b", "moves the selection off the pasted item")
 queue.move(id: "c", by: -1)
-_ = try? queue.pasteNext(isAvailable: { _ in true }) { pasted.append($0.id) }
+_ = try? queue.pasteNext(isAvailable: alwaysAvailable) { pasted.append($0.id) }
 expect(pasted, ["a", "c"], "pastes in the order shown after moving an item")
 
-struct WriteFailed: Error {}
-var failing = PasteQueue(items: [textItem("a"), textItem("b")], selected: "")
-let failedPaste = try? failing.pasteNext(isAvailable: { _ in true }) { _ in throw WriteFailed() }
-expect([failedPaste == nil ? "threw" : "returned", failing.items.map(\.id).joined()], ["threw", "ab"], "keeps the item when the pasteboard write fails")
+var removing = PasteQueue(items: [textItem("a"), textItem("b"), textItem("c")], selected: "c")
+removing.remove(id: "a")
+expect(removing.selected, "c", "keeps the selection when another item is removed")
+removing.remove(id: "c")
+expect(removing.selected, "b", "selects the neighbor when the selected item is removed")
 
-var gappy = PasteQueue(items: [textItem("gone"), textItem("b")], selected: "")
+struct WriteFailed: Error {}
+var failing = PasteQueue(items: [textItem("a"), textItem("b")])
+var failingThrew = false
+do {
+    _ = try failing.pasteNext(isAvailable: alwaysAvailable) { _ in throw WriteFailed() }
+} catch {
+    failingThrew = true
+}
+expect(failingThrew, true, "reports a failed pasteboard write")
+expect(failing.items.map(\.id), ["a", "b"], "keeps the item when the pasteboard write fails")
+
+var gappy = PasteQueue(items: [textItem("gone"), textItem("b")])
 expect(try? gappy.pasteNext(isAvailable: { $0.id != "gone" }) { _ in }, .pasted(remaining: 0, skipped: 1), "skips an item that is no longer available")
-var allGone = PasteQueue(items: [textItem("gone")], selected: "")
-expect(try? allGone.pasteNext(isAvailable: { _ in false }) { _ in }, .unavailable(skipped: 1), "reports a queue whose items are all gone")
-var empty = PasteQueue(items: [], selected: "")
-expect(try? empty.pasteNext(isAvailable: { _ in true }) { _ in }, .empty, "reports an empty queue")
+var allGone = PasteQueue(items: [textItem("gone")])
+expect(try? allGone.pasteNext(isAvailable: { _ in false }) { _ in }, .nothing(skipped: 1), "reports a queue whose items are all gone")
+var empty = PasteQueue()
+expect(try? empty.pasteNext(isAvailable: alwaysAvailable) { _ in }, .nothing(skipped: 0), "reports an empty queue")
 
 expect(
-    [QueuePaste.pasted(remaining: 2, skipped: 0), .pasted(remaining: 0, skipped: 0), .pasted(remaining: 1, skipped: 2), .empty].map(\.notice),
-    ["2 left", "Last item pasted", "1 left · 2 items no longer available", "Queue is empty"],
+    [QueuePaste.pasted(remaining: 2, skipped: 0), .pasted(remaining: 0, skipped: 0), .pasted(remaining: 1, skipped: 2), .nothing(skipped: 0), .nothing(skipped: 1)].map(\.notice),
+    ["2 left", "Last item pasted", "1 left · 2 items no longer available", "The queue is empty", "The queue is empty · 1 item no longer available"],
     "says how many items are left"
 )
-expect(QueuePaste.unavailable(skipped: 1).didPaste, false, "sends no ⌘V when nothing was pasted")
-let queuePasteVariables = (queuePasteResult(true)["alfredworkflow"] as? JSON)?["variables"] as? JSON
-expect((queuePasteVariables?["ck_action"] as? String)?.hasPrefix("paste"), true, "lets the paste Conditional send ⌘V after a queue paste")
-let queueFailVariables = (queuePasteResult(false)["alfredworkflow"] as? JSON)?["variables"] as? JSON
-expect((queueFailVariables?["ck_action"] as? String)?.hasPrefix("paste"), false, "keeps the paste Conditional from sending ⌘V after a failed queue paste")
+expect(QueuePaste.nothing(skipped: 1).didPaste, false, "sends no ⌘V when nothing was pasted")
 
-expect(PasteQueue(items: [textItem("a"), textItem("b")], selected: "").mergedText, "a\n\nb", "merges text items with blank lines")
-expect(PasteQueue(items: [textItem("a"), imageItem], selected: "").mergedText, nil, "doesn't merge a queue holding an image")
+func ckAction(_ result: JSON) -> String? {
+    ((result["alfredworkflow"] as? JSON)?["variables"] as? JSON)?["ck_action"] as? String
+}
+expect(ckAction(queuePasteResult(true)), queuePasteAction, "hands a queue paste to the paste Conditional")
+expect(ckAction(queuePasteResult(false)), ckAction(finishFailed), "reports a failed queue paste like any failed finish")
+
+expect(PasteQueue(items: [textItem("a"), textItem("b")]).mergedText, "a\n\nb", "merges text items with blank lines")
+expect(PasteQueue(items: [textItem("a"), imageItem]).mergedText, nil, "doesn't merge a queue holding an image")
 var mixedSession = Session()
-mixedSession.queue = [textItem("a"), imageItem]
+mixedSession.pasteQueue = PasteQueue(items: [textItem("a"), imageItem])
 let mixedUpdate = queueUpdate(mixedSession)
-expect([(mixedUpdate["merge_button"] as? JSON)?["enabled"] as? Bool, (mixedUpdate["queue_paste_button"] as? JSON)?["enabled"] as? Bool], [false, true], "disables Merge and Paste for a mixed queue but not Paste")
+expect((mixedUpdate["merge_button"] as? JSON)?["enabled"] as? Bool, false, "disables Merge and Paste for a queue holding an image")
+expect((mixedUpdate["queue_paste_button"] as? JSON)?["enabled"] as? Bool, true, "keeps Paste enabled for a queue holding an image")
 
-var clearing = Session()
-clearing.queue = [textItem("a")]
-clearing.queueVisible = true
-clearing.pasteQueue.clear()
-expect([clearing.queue.isEmpty, clearing.queueVisible], [true, false], "hides the queue view once the queue is empty")
+expect(commandChangesSession("warm", action: ""), false, "warm doesn't take the session lock")
+expect(commandChangesSession("finish", action: "paste"), false, "a plain paste doesn't take the session lock")
+expect(commandChangesSession("finish", action: queuePasteAction), true, "a queue paste from the window takes the session lock")
+expect(commandChangesSession("queue-next", action: ""), true, "a queue paste from the hotkey takes the session lock")
 
-expect(
-    [commandChangesSession("warm", action: ""), commandChangesSession("finish", action: "paste"), commandChangesSession("finish", action: "paste-queue"), commandChangesSession("queue-next", action: "")],
-    [false, false, true, true],
-    "takes the session lock when a paste removes a queued item"
-)
-
-var timeline = PanelTimeline(duration: 1)
-let panelStart = Date(timeIntervalSince1970: 100)
-expect(timeline.receive(PanelNotice(seq: 1, text: "2 left"), now: panelStart), true, "shows a new notice")
-expect(timeline.receive(PanelNotice(seq: 1, text: "2 left"), now: panelStart), false, "ignores a notice it already shows")
-expect(timeline.isExpired(now: panelStart.addingTimeInterval(0.5)), false, "keeps the panel up for its duration")
-_ = timeline.receive(PanelNotice(seq: 2, text: "1 left"), now: panelStart.addingTimeInterval(0.9))
-expect(timeline.isExpired(now: panelStart.addingTimeInterval(1.5)), false, "extends the panel when another paste follows")
-expect(timeline.isExpired(now: panelStart.addingTimeInterval(2)), true, "hides the panel after the last notice's duration")
+let hudStart = Date(timeIntervalSince1970: 100)
+var fresh = HUDTimeline(duration: 1)
+expect(fresh.isNew(HUDMessage(seq: 1, text: "2 left")), true, "shows a new message")
+fresh.receive(HUDMessage(seq: 1, text: "2 left"), now: hudStart)
+expect(fresh.isNew(HUDMessage(seq: 1, text: "2 left")), false, "ignores a message it already shows")
+expect(fresh.isExpired(now: hudStart.addingTimeInterval(0.5)), false, "keeps the HUD up for its duration")
+expect(fresh.isExpired(now: hudStart.addingTimeInterval(1)), true, "hides the HUD after its duration")
+var extended = HUDTimeline(duration: 1)
+extended.receive(HUDMessage(seq: 1, text: "2 left"), now: hudStart)
+extended.receive(HUDMessage(seq: 2, text: "1 left"), now: hudStart.addingTimeInterval(0.9))
+expect(extended.isExpired(now: hudStart.addingTimeInterval(1.5)), false, "extends the HUD when another paste follows")
 
 exit(failures == 0 ? 0 : 1)

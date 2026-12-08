@@ -42,6 +42,10 @@ private func run(_ arguments: CommandArguments) throws -> JSON? {
             writeLaunchCache(entries, session: session)
         }
 
+        if session.pasteQueue.isEmpty {
+            session.queueVisible = false
+        }
+
         let output = render(entries, session: session)
         session.pageTail = pageTail(entries, session: session)
         session.selected = (output["variables"] as? JSON)?["selected"] as? String ?? ""
@@ -58,12 +62,8 @@ private func run(_ arguments: CommandArguments) throws -> JSON? {
         return try rerender(entries)
     }
 
-    func startQueue() -> JSON? {
-        guard !session.queue.isEmpty else {
-            return notice("The queue is empty")
-        }
-
-        return finishAction(queuePasteAction, text: "queue")["src"] as? JSON
+    func startQueue() -> JSON {
+        session.pasteQueue.isEmpty ? notice(queueEmptyNotice) : finishResponse(queuePasteAction, text: "queue")
     }
 
     func dispatch(_ arguments: CommandArguments) throws -> JSON? {
@@ -77,7 +77,7 @@ private func run(_ arguments: CommandArguments) throws -> JSON? {
                 session.selected = meta.selected
                 session.pageTail = meta.pageTail
 
-                return session.queue.isEmpty ? [:] : ["update": ["ids": queueUpdate(session)]]
+                return session.pasteQueue.isEmpty ? [:] : ["update": ["ids": queueUpdate(session)]]
             }
 
             return try rerender(rebakesLaunchScreen: true)
@@ -155,7 +155,7 @@ private func run(_ arguments: CommandArguments) throws -> JSON? {
 
             let entry = try requireEntry(uid, session, pins)
 
-            return finishAction("paste", uid: entry.uid)["src"] as? JSON
+            return finishResponse("paste", uid: entry.uid)
 
         case "reveal":
             let entry = try requireEntry(try arguments.selectedUid(session), session, pins)
@@ -171,7 +171,7 @@ private func run(_ arguments: CommandArguments) throws -> JSON? {
         case "menu":
             let entry = try requireEntry(try arguments.selectedUid(session), session, pins)
 
-            return actionPanel(for: entry, queueCount: session.queue.count)
+            return actionPanel(for: entry, queueCount: session.pasteQueue.count)
 
         case "menu-run":
             let forwarded = try arguments.panelCommand()
@@ -180,7 +180,7 @@ private func run(_ arguments: CommandArguments) throws -> JSON? {
             var output: JSON
 
             if let finishing = finishingAction(action) {
-                output = finishAction(finishing, uid: uid)["src"] as? JSON ?? [:]
+                output = finishResponse(finishing, uid: uid)
             } else {
                 output = try dispatch(forwarded) ?? [:]
             }
@@ -306,7 +306,7 @@ private func run(_ arguments: CommandArguments) throws -> JSON? {
         case "queue-remove":
             let id = try arguments.required(2)
 
-            guard session.queueVisible, session.queue.contains(where: { $0.id == id }) else {
+            guard session.queueVisible else {
                 return [:]
             }
 
@@ -315,7 +315,7 @@ private func run(_ arguments: CommandArguments) throws -> JSON? {
             return try rerender()
 
         case "queue-toggle":
-            session.queueVisible = !session.queueVisible && !session.queue.isEmpty
+            session.queueVisible = !session.queueVisible && !session.pasteQueue.isEmpty
 
             return try rerender()
 
@@ -331,8 +331,8 @@ private func run(_ arguments: CommandArguments) throws -> JSON? {
             return queuePasteResult(pasteQueued(&session))
 
         case "merge":
-            guard !session.queue.isEmpty else {
-                return notice("The queue is empty")
+            guard !session.pasteQueue.isEmpty else {
+                return notice(queueEmptyNotice)
             }
 
             guard let text = session.pasteQueue.mergedText else {
@@ -361,7 +361,7 @@ private func run(_ arguments: CommandArguments) throws -> JSON? {
             case "quicklook":
                 quickLook(try requireEntry(uid, session, pins))
             case queuePasteAction:
-                return pasteQueued(&session) ? nil : queuePasteResult(false)
+                return pasteQueued(&session) ? nil : finishFailed
             default:
                 break
             }
@@ -379,8 +379,8 @@ private func run(_ arguments: CommandArguments) throws -> JSON? {
 
 let arguments = CommandArguments(values: CommandLine.arguments)
 
-if arguments.optional(1) == "panel" {
-    runPanel()
+if arguments.optional(1) == "hud" {
+    runHUD()
 }
 
 do {
@@ -390,16 +390,14 @@ do {
 } catch {
     FileHandle.standardError.write(Data("clipboard: \(error)\n".utf8))
 
-    if arguments.optional(1) == "queue-next" {
+    if ["finish", "queue-next"].contains(arguments.optional(1)) {
         recordFinishFailure(error)
-        showPanel(queuePasteFailedNotice)
-        emit(queuePasteResult(false))
-        exit(0)
-    }
 
-    if arguments.optional(1) == "finish" {
-        recordFinishFailure(error)
-        emit(["alfredworkflow": ["arg": "", "variables": ["ck_action": "failed"]]])
+        if arguments.optional(1) == "queue-next" {
+            showHUD(queuePasteFailedNotice)
+        }
+
+        emit(finishFailed)
         exit(0)
     }
 

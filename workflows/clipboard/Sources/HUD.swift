@@ -1,27 +1,26 @@
 import AppKit
 
-struct PanelNotice: Codable, Equatable {
+struct HUDMessage: Codable, Equatable {
     var seq: Double
     var text: String
 }
 
-struct PanelTimeline {
+struct HUDTimeline {
     let duration: TimeInterval
-    private(set) var shown: Double = -1
+    private var shown: Double = -1
     private(set) var deadline = Date.distantPast
 
     init(duration: TimeInterval) {
         self.duration = duration
     }
 
-    mutating func receive(_ notice: PanelNotice, now: Date) -> Bool {
-        guard notice.seq > shown else {
-            return false
-        }
+    func isNew(_ message: HUDMessage) -> Bool {
+        message.seq > shown
+    }
 
-        shown = notice.seq
+    mutating func receive(_ message: HUDMessage, now: Date) {
+        shown = message.seq
         deadline = now.addingTimeInterval(duration)
-        return true
     }
 
     func isExpired(now: Date) -> Bool {
@@ -29,15 +28,15 @@ struct PanelTimeline {
     }
 }
 
-private let panelDuration: TimeInterval = 1.5
-private let panelPollInterval: TimeInterval = 0.05
+private let hudDuration: TimeInterval = 1.5
+private let hudPollInterval: TimeInterval = 0.05
 
-private func readPanelNotice() -> PanelNotice? {
-    (try? Data(contentsOf: Paths.panelNotice)).flatMap { try? JSONDecoder().decode(PanelNotice.self, from: $0) }
+private func readHUDMessage() -> HUDMessage? {
+    (try? Data(contentsOf: Paths.hudMessage)).flatMap { try? JSONDecoder().decode(HUDMessage.self, from: $0) }
 }
 
-private func lockPanel() -> Int32? {
-    let descriptor = open(Paths.panelLock.path, O_CREAT | O_RDWR | O_CLOEXEC, 0o600)
+private func lockHUD() -> Int32? {
+    let descriptor = open(Paths.hudLock.path, O_CREAT | O_RDWR | O_CLOEXEC, 0o600)
 
     guard descriptor >= 0 else {
         return nil
@@ -51,42 +50,52 @@ private func lockPanel() -> Int32? {
     return nil
 }
 
-func showPanel(_ text: String) {
-    let notice = PanelNotice(seq: Date().timeIntervalSince1970, text: text)
-
-    guard let data = try? JSONEncoder().encode(notice), (try? data.write(to: Paths.panelNotice, options: .atomic)) != nil else {
-        return
+private func isHUDRunning() -> Bool {
+    guard let descriptor = lockHUD() else {
+        return true
     }
 
-    guard let probe = lockPanel() else {
+    close(descriptor)
+    return false
+}
+
+func showHUD(_ text: String) {
+    let message = HUDMessage(seq: Date().timeIntervalSince1970, text: text)
+
+    guard let data = try? JSONEncoder().encode(message), (try? data.write(to: Paths.hudMessage, options: .atomic)) != nil,
+          !isHUDRunning()
+    else {
         return
     }
-
-    close(probe)
 
     do {
-        try spawnDetached(["panel"])
+        try spawnDetached(["hud"])
     } catch {
         recordFinishFailure(error)
     }
 }
 
-func runPanel() -> Never {
-    guard var descriptor = lockPanel(), let first = readPanelNotice() else {
+func runHUD() -> Never {
+    guard var descriptor = lockHUD(), let first = readHUDMessage() else {
         exit(0)
     }
 
     let app = NSApplication.shared
     app.setActivationPolicy(.accessory)
 
-    var timeline = PanelTimeline(duration: panelDuration)
-    let panel = QueuePanel()
-    _ = timeline.receive(first, now: Date())
-    panel.show(first.text)
+    let window = HUDWindow()
+    var timeline = HUDTimeline(duration: hudDuration)
 
-    let timer = Timer(timeInterval: panelPollInterval, repeats: true) { _ in
-        if let notice = readPanelNotice(), timeline.receive(notice, now: Date()) {
-            panel.show(notice.text)
+    func present(_ message: HUDMessage) {
+        timeline.receive(message, now: Date())
+        window.show(message.text)
+    }
+
+    present(first)
+
+    let timer = Timer(timeInterval: hudPollInterval, repeats: true) { _ in
+        if let message = readHUDMessage(), timeline.isNew(message) {
+            present(message)
         }
 
         guard timeline.isExpired(now: Date()) else {
@@ -95,19 +104,17 @@ func runPanel() -> Never {
 
         close(descriptor)
 
-        if let notice = readPanelNotice(), notice.seq > timeline.shown, let relocked = lockPanel() {
-            descriptor = relocked
-            _ = timeline.receive(notice, now: Date())
-            panel.show(notice.text)
-            return
+        guard let message = readHUDMessage(), timeline.isNew(message), let relocked = lockHUD() else {
+            exit(0)
         }
 
-        exit(0)
+        descriptor = relocked
+        present(message)
     }
 
     RunLoop.main.add(timer, forMode: .common)
 
-    withExtendedLifetime((panel, timer)) {
+    withExtendedLifetime((window, timer)) {
         app.run()
     }
     exit(0)
@@ -142,7 +149,7 @@ private func spawnDetached(_ arguments: [String]) throws {
     }
 }
 
-private final class QueuePanel {
+private final class HUDWindow {
     private static let bottomInset: CGFloat = 96
     private static let cornerRadius: CGFloat = 14
 
@@ -162,7 +169,7 @@ private final class QueuePanel {
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = true
-        panel.setAccessibilityTitle("Paste Queue")
+        panel.setAccessibilityTitle("Clipboard")
         panel.contentView = makeContent()
     }
 

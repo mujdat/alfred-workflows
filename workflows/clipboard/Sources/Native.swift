@@ -152,3 +152,32 @@ func quickLook(_ entry: Entry) {
     try? process.run()
     process.waitUntilExit()
 }
+
+let queuePasteFailedNotice = "Couldn't paste"
+
+func isAvailable(_ item: QueueItem) -> Bool {
+    let entry = item.entry
+
+    switch item.kind {
+    case .image:
+        return entry.imagePath.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+    case .file:
+        return entry.filePaths.contains { FileManager.default.fileExists(atPath: $0) }
+    default:
+        return true
+    }
+}
+
+func pasteQueued(_ session: inout Session) -> Bool {
+    do {
+        let result = try session.pasteQueue.pasteNext(isAvailable: isAvailable) { try writeToPasteboard($0.entry) }
+        showHUD(result.notice)
+
+        return result.didPaste
+    } catch {
+        recordFinishFailure(error)
+        showHUD(queuePasteFailedNotice)
+
+        return false
+    }
+}

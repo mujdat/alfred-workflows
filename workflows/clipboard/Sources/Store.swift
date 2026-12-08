@@ -13,8 +13,8 @@ enum Paths {
     static let session = cache.appending(path: "session.json")
     static let sessionLock = cache.appending(path: "session.lock")
     static let finishTrace = cache.appending(path: "finish.last")
-    static let panelNotice = cache.appending(path: "panel.json")
-    static let panelLock = cache.appending(path: "panel.lock")
+    static let hudMessage = cache.appending(path: "hud.json")
+    static let hudLock = cache.appending(path: "hud.lock")
     static let thumbnails = cache.appending(path: "thumbs")
     static let ocr = cache.appending(path: "ocr")
     static let previews = cache.appending(path: "previews")
@@ -121,7 +121,7 @@ func recordFinishFailure(_ error: Error) {
 struct Session: Codable {
     var alfredPid: Int32 = 0
     var overlays: [String: String] = [:]
-    var queue: [QueueItem] = []
+    var pasteQueue = PasteQueue()
     var filter = Filter.all.rawValue
     var query = ""
     var selected = "" {
@@ -134,7 +134,6 @@ struct Session: Codable {
     var queueVisible = false
     var limit = initialPageSize
     var pageTail: [String] = []
-    var queueSelected = ""
     var revealed = ""
 
     static func load() -> Session {
@@ -159,19 +158,26 @@ struct Session: Codable {
     }
 }
 
+private enum LegacyQueueKeys: String, CodingKey {
+    case queue, queueSelected
+}
+
 extension Session {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         alfredPid = try container.decodeIfPresent(Int32.self, forKey: .alfredPid) ?? 0
         overlays = try container.decodeIfPresent([String: String].self, forKey: .overlays) ?? [:]
-        queue = try container.decodeIfPresent([QueueItem].self, forKey: .queue) ?? []
+        let legacy = try decoder.container(keyedBy: LegacyQueueKeys.self)
+        pasteQueue = try container.decodeIfPresent(PasteQueue.self, forKey: .pasteQueue) ?? PasteQueue(
+            items: legacy.decodeIfPresent([QueueItem].self, forKey: .queue) ?? [],
+            selected: legacy.decodeIfPresent(String.self, forKey: .queueSelected) ?? ""
+        )
         filter = try container.decodeIfPresent(String.self, forKey: .filter) ?? Filter.all.rawValue
         query = try container.decodeIfPresent(String.self, forKey: .query) ?? ""
         selected = try container.decodeIfPresent(String.self, forKey: .selected) ?? ""
         queueVisible = try container.decodeIfPresent(Bool.self, forKey: .queueVisible) ?? false
         limit = try container.decodeIfPresent(Int.self, forKey: .limit) ?? initialPageSize
         pageTail = try container.decodeIfPresent([String].self, forKey: .pageTail) ?? []
-        queueSelected = try container.decodeIfPresent(String.self, forKey: .queueSelected) ?? ""
         revealed = try container.decodeIfPresent(String.self, forKey: .revealed) ?? ""
     }
 }

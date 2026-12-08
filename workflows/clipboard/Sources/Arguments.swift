@@ -29,3 +29,21 @@ struct CommandArguments {
         return session.filter == Filter.images.rawValue && !gridUid.isEmpty ? gridUid : try required(2)
     }
 }
+
+let queuePasteAction = "paste-queue"
+let finishFailed: JSON = ["alfredworkflow": ["arg": "", "variables": ["ck_action": "failed"]]]
+
+func queuePasteResult(_ didPaste: Bool) -> JSON {
+    didPaste ? ["alfredworkflow": ["arg": "", "variables": ["ck_action": queuePasteAction]]] : finishFailed
+}
+
+func commandChangesSession(_ command: String, action: String) -> Bool {
+    switch command {
+    case "warm":
+        false
+    case "finish":
+        action == queuePasteAction
+    default:
+        true
+    }
+}

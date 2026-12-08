@@ -262,7 +262,7 @@ func previewUpdate(_ entry: Entry?, session: Session) -> JSON {
 private func queueRows(_ session: Session) -> [JSON] {
     var rows: [JSON] = []
 
-    for (index, item) in session.queue.enumerated() {
+    for (index, item) in session.pasteQueue.items.enumerated() {
         let entry = item.entry
         let title = item.isTextual
             ? detectSecret(item.text).map(maskedTitle) ?? escapePlaceholders(rawTitle(for: entry))
@@ -270,10 +270,10 @@ private func queueRows(_ session: Session) -> [JSON] {
 
         rows.append([
             "uid": item.id,
-            "cell.accessibility": ["label": "Queue item \(index + 1) of \(session.queue.count), \(entry.kind.label): \(title)"],
+            "cell.accessibility": ["label": "Queue item \(index + 1) of \(session.pasteQueue.count), \(entry.kind.label): \(title)"],
             "title.text": "\(index + 1). \(title)",
             "up.enabled": index > 0,
-            "down.enabled": index < session.queue.count - 1,
+            "down.enabled": index < session.pasteQueue.count - 1,
         ])
     }
 
@@ -356,11 +356,11 @@ func writeLaunchCache(_ entries: [Entry], session: Session) {
 
 func queueUpdate(_ session: Session) -> JSON {
     [
-        "queue_chip": ["text": "Queue \(session.queue.count)", "hidden": session.queue.isEmpty],
-        "queue_list": ["data": ["src": queueRows(session)], "select": session.queueSelected],
+        "queue_chip": ["text": "Queue \(session.pasteQueue.count)", "hidden": session.pasteQueue.isEmpty],
+        "queue_list": ["data": ["src": queueRows(session)], "select": session.pasteQueue.selected],
         "merge_button": ["enabled": session.pasteQueue.mergedText != nil],
-        "queue_paste_button": ["enabled": !session.queue.isEmpty],
-        "queue_clear_button": ["enabled": !session.queue.isEmpty],
+        "queue_paste_button": ["enabled": !session.pasteQueue.isEmpty],
+        "queue_clear_button": ["enabled": !session.pasteQueue.isEmpty],
     ]
 }
 
@@ -446,9 +446,11 @@ func editSheet(id: String, title: String, text: String, monospaced: Bool, button
     ])
 }
 
-func finishAction(_ action: String, uid: String = "", text: String? = nil) -> JSON {
-    let finish: JSON = ["variables": ["ck_action": action, "ck_uid": uid], "args": text ?? uid]
+func finishResponse(_ action: String, uid: String = "", text: String? = nil) -> JSON {
+    ["finish": ["variables": ["ck_action": action, "ck_uid": uid], "args": text ?? uid]]
+}
 
-    return ["type": "json", "src": ["finish": finish]]
+func finishAction(_ action: String, uid: String = "", text: String? = nil) -> JSON {
+    ["type": "json", "src": finishResponse(action, uid: uid, text: text)]
 }
 

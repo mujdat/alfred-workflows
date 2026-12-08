@@ -54,7 +54,7 @@ The Paste Queue pastes several entries one after another, into the same app or d
 1. Press ⌘↩ on each entry, in the order you want; text, images and files can all be queued.
 2. Press ⌘U to check the queue: reorder or remove items, or click Clear to empty it.
 3. Press ↩ (or click Paste): the window closes and the first item is pasted into the frontmost app.
-4. Press the Paste Queue hotkey for each next item; the window stays closed. A small panel at the bottom of the screen shows how many items are left, without taking focus.
+4. Press the Paste Queue hotkey for each next item; the window stays closed. A small panel at the bottom of the screen shows how many items are left, or why nothing was pasted, without taking focus.
 
 The queue ends after its last item. An image or file that is no longer available (Alfred dropped the image, or the file was deleted) is skipped, and the panel says so. Merge and Paste in the queue pastes all items at once as one text, joined with blank lines; it works only while the queue holds text alone. The queue is kept until Alfred quits.
 
@@ -105,7 +105,7 @@ A Toolkit window with a Swift helper, built like the others ([AGENTS.md](../../A
 
 - `Sources/Store.swift`: reads Alfred's database, keeps pins and session state.
 - `Sources/Queue.swift`: the Paste Queue and pasting its next item.
-- `Sources/Panel.swift`: the panel that shows how many queued items are left; `clipboard panel` runs it as a separate background process.
+- `Sources/HUD.swift`: the panel that shows how many queued items are left; `clipboard hud` runs it as a separate background process.
 - `Sources/Render.swift`: turns entries into Toolkit updates.
 - `Sources/Native.swift`: pasteboard, OCR, thumbnails and Quick Look.
 - `Sources/Classify.swift`, `Sources/Secrets.swift`, `Sources/Transforms.swift`: types, secret detection, Clean Link and Join Wrapped Lines.
@@ -126,7 +126,7 @@ Everything stays on the machine, outside the repo, in folders `clipboard` create
 | Thumbnails, preview images, OCR text; deleted once Alfred drops the image | `<cache>/thumbs/`, `<cache>/previews/`, `<cache>/ocr/` |
 | Entry types and secret labels by content hash | `<cache>/kinds-v2.json` |
 | Last paste or copy after the window closed, with any error | `<cache>/finish.last` |
-| What the queue panel shows | `<cache>/panel.json`, `<cache>/panel.lock` |
+| What the queue panel shows | `<cache>/hud.json`, `<cache>/hud.lock` |
 | Baked first screen | `<cache>/launch-screen/`; `clipboard.alfredui/cache` is a symlink to it, created by `clipboard` |
 
 ## Troubleshooting
@@ -136,7 +136,7 @@ The UI log is `~/Library/Application Support/Alfred/AlfredUI/Logs/clipboard.log`
 - **An action shows an error sheet:** the helper failed; the error also goes to stderr. Run `clipboard.alfredui/bin/clipboard render all "test"` in this folder to reproduce a render, with a query that differs from the last one (an unchanged query returns `{}`).
 - **↩ doesn't paste:** the paste or copy failed, or ⌘V didn't reach the app. `<cache>/finish.last` holds the last run and any error; if it is current and error-free, check the Conditional → Dispatch Key Combo wiring and Alfred's Accessibility permission.
 - **The first screen is stale:** the LaunchAgent isn't running. `launchctl print gui/$UID/dev.mujdat.clipboard.warm` should show `last exit code = 0` after a copy; if the agent is missing, run `./build.sh install` in this folder.
-- **The Paste Queue hotkey pastes nothing, or the app reacts as if a modifier were held:** its **Trigger behaviour** was changed. Set it back to *Simulate modifier keys released*: Alfred sends ⌘V right after the hotkey, so the hotkey's modifiers must be released first.
+- **The Paste Queue hotkey pastes nothing, or the app reacts as if a modifier were held:** its **Trigger behaviour** was changed. Set it back to *Simulate modifier keys released*.
 - **The panel says "Couldn't paste":** the item couldn't be put on the pasteboard and stays first in the queue. `<cache>/finish.last` holds the error.
 - **Opening feels slow after editing the hotkey:** its **Trigger behaviour** changed. Set it back to *Pass through modifier keys (Fastest)*.
 

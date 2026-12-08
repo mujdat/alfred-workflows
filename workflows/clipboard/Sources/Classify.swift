@@ -1,6 +1,6 @@
 import Foundation
 
-enum Kind: String {
+enum Kind: String, Codable {
     case text, link, code, image, file, color
 
     var label: String {
