@@ -1,0 +1,492 @@
+{
+  "bundleid": "dev.mujdat.emoji",
+  "log": {
+    "path": "emoji.log",
+    "level": "warning",
+    "timestamp": true,
+    "internal": true
+  },
+  "variablesconfig": {
+    "query": {
+      "src": "args[0]"
+    }
+  },
+  "window": {
+    "title": "Emoji",
+    "size": {
+      "width": 880,
+      "height": 540
+    },
+    "blur": true,
+    "root": {
+      "type": "view",
+      "layout": "border",
+      "spacing": 0,
+      "events": [
+        {
+          "triggers": "launched",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "open",
+              "{var:query}"
+            ],
+            "async": true
+          }
+        }
+      ],
+      "shortcuts": [
+        {
+          "shortcut": "↑",
+          "action": {
+            "type": "function",
+            "src": "grid",
+            "args": "selectup"
+          }
+        },
+        {
+          "shortcut": "↓",
+          "action": {
+            "type": "function",
+            "src": "grid",
+            "args": "selectdown"
+          }
+        },
+        {
+          "shortcut": "←",
+          "action": {
+            "type": "function",
+            "src": "grid",
+            "args": "selectleft"
+          }
+        },
+        {
+          "shortcut": "→",
+          "action": {
+            "type": "function",
+            "src": "grid",
+            "args": "selectright"
+          }
+        },
+        {
+          "shortcut": "⌥↩",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "use",
+              "{value:grid.selected.uid}",
+              "paste"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘T",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "tones",
+              "{value:grid.selected.uid}"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘K",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "menu",
+              "{value:grid.selected.uid}"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘0",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "group",
+              "all"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘1",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "group",
+              "smileys"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘2",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "group",
+              "people"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘3",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "group",
+              "animals"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘4",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "group",
+              "food"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘5",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "group",
+              "travel"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘6",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "group",
+              "activities"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘7",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "group",
+              "objects"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘8",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "group",
+              "symbols"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘9",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "group",
+              "flags"
+            ]
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": "view",
+          "layout": "inline",
+          "direction": "vertical",
+          "spacing": 0,
+          "constraints": {
+            "region": "top"
+          },
+          "components": [
+            {
+              "type": "view",
+              "layout": "flex",
+              "rows": 1,
+              "cols": 4,
+              "padding": 14,
+              "spacing": 10,
+              "constraints": {
+                "stretch": "horizontal"
+              },
+              "components": [
+                {
+                  "type": "imageview",
+                  "image": {
+                    "type": "symbol",
+                    "src": "magnifyingglass"
+                  },
+                  "contenttintcolour": "secondaryLabelColor",
+                  "constraints": {
+                    "grid": {
+                      "col": 0
+                    },
+                    "size": {
+                      "width": 18,
+                      "height": 18
+                    }
+                  }
+                },
+                {
+                  "type": "textfield",
+                  "id": "search",
+                  "focus": true,
+                  "bordered": false,
+                  "focusring": false,
+                  "background": "clearColor",
+                  "placeholder": "Search emoji",
+                  "font": {
+                    "size": 20
+                  },
+                  "constraints": {
+                    "grid": {
+                      "col": 1,
+                      "colweight": 1.0
+                    }
+                  },
+                  "events": [
+                    {
+                      "triggers": "changed",
+                      "action": {
+                        "type": "script",
+                        "src": "bin/emoji",
+                        "args": [
+                          "render",
+                          "{value:search.text}"
+                        ]
+                      }
+                    },
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "script",
+                        "src": "bin/emoji",
+                        "args": [
+                          "use",
+                          "{value:grid.selected.uid}",
+                          "copy"
+                        ]
+                      }
+                    }
+                  ],
+                  "accessibility": {
+                    "label": "Search emoji"
+                  }
+                },
+                "{fileraw:cache/tone_dots.json}",
+                "{fileraw:cache/header_icon.json}"
+              ]
+            },
+            "{fileraw:cache/filter_pills.json}",
+            {
+              "type": "view",
+              "background": "#7F7F7F1F",
+              "constraints": {
+                "size": {
+                  "height": 1
+                },
+                "stretch": "horizontal"
+              },
+              "layout": "stack"
+            }
+          ]
+        },
+        {
+          "type": "view",
+          "layout": "stack",
+          "padding": 8,
+          "constraints": {
+            "region": "centre"
+          },
+          "components": [
+            {
+              "type": "view",
+              "id": "empty_label",
+              "hidden": true,
+              "layout": "inline",
+              "direction": "vertical",
+              "spacing": 6,
+              "constraints": {
+                "position": "centre"
+              },
+              "components": [
+                {
+                  "type": "imageview",
+                  "image": {
+                    "type": "symbol",
+                    "src": "face.dashed",
+                    "size": {
+                      "width": 28,
+                      "height": 28
+                    }
+                  },
+                  "contenttintcolour": "tertiaryLabelColor",
+                  "constraints": {
+                    "position": "centre",
+                    "size": {
+                      "width": 28,
+                      "height": 28
+                    }
+                  }
+                },
+                {
+                  "type": "label",
+                  "text": "No Matching Emoji",
+                  "textalign": "centre",
+                  "colour": "secondaryLabelColor",
+                  "font": {
+                    "weight": "medium"
+                  }
+                }
+              ]
+            },
+            "{fileraw:cache/emoji_grid.json}"
+          ]
+        },
+        {
+          "type": "view",
+          "layout": "inline",
+          "direction": "vertical",
+          "spacing": 0,
+          "constraints": {
+            "region": "bottom"
+          },
+          "components": [
+            {
+              "type": "view",
+              "background": "#7F7F7F1F",
+              "constraints": {
+                "size": {
+                  "height": 1
+                },
+                "stretch": "horizontal"
+              },
+              "layout": "stack"
+            },
+            {
+              "type": "view",
+              "layout": "flex",
+              "rows": 1,
+              "cols": 4,
+              "padding": 8,
+              "spacing": 8,
+              "constraints": {
+                "stretch": "horizontal"
+              },
+              "components": [
+                "{fileraw:cache/footer_name.json}",
+                {
+                  "type": "button",
+                  "text": "Copy",
+                  "bordered": false,
+                  "font": {
+                    "size": "small",
+                    "weight": "medium"
+                  },
+                  "constraints": {
+                    "grid": {
+                      "col": 1
+                    }
+                  },
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "script",
+                        "src": "bin/emoji",
+                        "args": [
+                          "use",
+                          "{value:grid.selected.uid}",
+                          "copy"
+                        ]
+                      }
+                    }
+                  ],
+                  "accessibility": {
+                    "label": "Copy"
+                  }
+                },
+                {
+                  "type": "imageview",
+                  "image": {
+                    "type": "symbol",
+                    "src": "return"
+                  },
+                  "contenttintcolour": "secondaryLabelColor",
+                  "constraints": {
+                    "grid": {
+                      "col": 2
+                    },
+                    "size": {
+                      "width": 12,
+                      "height": 12
+                    },
+                    "position": "centre",
+                    "insets": {
+                      "right": 4
+                    }
+                  }
+                },
+                {
+                  "type": "button",
+                  "text": "Actions  ⌘K",
+                  "bordered": false,
+                  "font": {
+                    "size": "small",
+                    "weight": "medium"
+                  },
+                  "constraints": {
+                    "grid": {
+                      "col": 3
+                    }
+                  },
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "script",
+                        "src": "bin/emoji",
+                        "args": [
+                          "menu",
+                          "{value:grid.selected.uid}"
+                        ]
+                      }
+                    }
+                  ],
+                  "accessibility": {
+                    "label": "Actions"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

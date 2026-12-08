@@ -1,0 +1,3 @@
+clipboard.alfredui/bin/
+# A symlink into ~/Library/Caches (see Paths.uiCache); no trailing slash, since git sees a symlink as a file.
+clipboard.alfredui/cache

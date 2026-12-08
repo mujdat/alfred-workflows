@@ -1,0 +1,133 @@
+{
+  "type": "view",
+  "id": "preview_panel",
+  "layout": "border",
+  "padding": 14,
+  "spacing": 12,
+  "components": [
+    {
+      "type": "view",
+      "layout": "stack",
+      "cornerradius": 12,
+      "cliptobounds": true,
+      "constraints": {
+        "region": "centre"
+      },
+      "components": [
+        {
+          "type": "markdownarea",
+          "id": "preview_text",
+          "text": "",
+          "editable": false,
+          "selectable": true,
+          "background": "clearColor",
+          "textinsets": 14,
+          "accessibility": {
+            "label": "Prompt text"
+          }
+        }
+      ]
+    },
+    {
+      "type": "view",
+      "layout": "inline",
+      "direction": "vertical",
+      "spacing": 8,
+      "constraints": {
+        "region": "bottom"
+      },
+      "components": [
+        {
+          "type": "label",
+          "text": "Information",
+          "font": {
+            "size": "small",
+            "weight": "semibold"
+          }
+        },
+        {
+          "type": "view",
+          "layout": "form",
+          "spacing": 6,
+          "constraints": {
+            "stretch": "horizontal"
+          },
+          "components": [
+            {
+              "type": "label",
+              "text": "Variables",
+              "colour": "secondaryLabelColor",
+              "font": {
+                "size": "small"
+              }
+            },
+            {
+              "type": "label",
+              "id": "info_variables",
+              "text": "",
+              "textalign": "right",
+              "linebreak": "truncatemiddle",
+              "constraints": {
+                "stretch": "horizontal"
+              }
+            },
+            {
+              "type": "label",
+              "text": "Tags",
+              "colour": "secondaryLabelColor",
+              "font": {
+                "size": "small"
+              }
+            },
+            {
+              "type": "label",
+              "id": "info_tags",
+              "text": "",
+              "textalign": "right",
+              "linebreak": "truncatemiddle",
+              "constraints": {
+                "stretch": "horizontal"
+              }
+            },
+            {
+              "type": "label",
+              "text": "Last used",
+              "colour": "secondaryLabelColor",
+              "font": {
+                "size": "small"
+              }
+            },
+            {
+              "type": "label",
+              "id": "info_used",
+              "text": "",
+              "textalign": "right",
+              "linebreak": "truncatemiddle",
+              "constraints": {
+                "stretch": "horizontal"
+              }
+            },
+            {
+              "type": "label",
+              "text": "File",
+              "colour": "secondaryLabelColor",
+              "font": {
+                "size": "small"
+              }
+            },
+            {
+              "type": "label",
+              "id": "info_file",
+              "text": "",
+              "textalign": "right",
+              "linebreak": "truncatemiddle",
+              "constraints": {
+                "stretch": "horizontal"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1026 @@
+{
+  "bundleid": "dev.mujdat.clipboard",
+  "log": {
+    "path": "clipboard.log",
+    "level": "warning",
+    "timestamp": true,
+    "internal": true
+  },
+  "window": {
+    "title": "Clipboard History",
+    "size": {
+      "width": 880,
+      "height": 540
+    },
+    "blur": true,
+    "root": {
+      "type": "view",
+      "layout": "border",
+      "spacing": 0,
+      "events": [
+        {
+          "triggers": "launched",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "open"
+            ],
+            "async": true
+          }
+        }
+      ],
+      "shortcuts": [
+        {
+          "shortcut": "↓",
+          "action": {
+            "type": "json",
+            "src": {
+              "functions": {
+                "ids": {
+                  "list": "selectnext",
+                  "grid": "selectdown"
+                }
+              }
+            }
+          }
+        },
+        {
+          "shortcut": "↑",
+          "action": {
+            "type": "json",
+            "src": {
+              "functions": {
+                "ids": {
+                  "list": "selectprevious",
+                  "grid": "selectup"
+                }
+              }
+            }
+          }
+        },
+        {
+          "shortcut": "⌘→",
+          "action": {
+            "type": "function",
+            "src": "grid",
+            "args": "selectright"
+          }
+        },
+        {
+          "shortcut": "⌘←",
+          "action": {
+            "type": "function",
+            "src": "grid",
+            "args": "selectleft"
+          }
+        },
+        {
+          "shortcut": "⌘↩",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "queue-add",
+              "{value:list.selected.uid}",
+              "{value:grid.selected.uid}"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘E",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "edit",
+              "{value:list.selected.uid}",
+              "{value:grid.selected.uid}"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘⇧P",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "pin",
+              "{value:list.selected.uid}",
+              "{value:grid.selected.uid}"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘⇧L",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "clean-link",
+              "{value:list.selected.uid}",
+              "{value:grid.selected.uid}"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘⇧J",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "join-lines",
+              "{value:list.selected.uid}",
+              "{value:grid.selected.uid}"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘⇧T",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "ocr",
+              "{value:list.selected.uid}",
+              "{value:grid.selected.uid}"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘R",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "revert",
+              "{value:list.selected.uid}",
+              "{value:grid.selected.uid}"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘U",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "queue-toggle"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘C",
+          "action": {
+            "type": "json",
+            "src": {
+              "finish": {
+                "variables": {
+                  "ck_action": "copy",
+                  "ck_uid": "{value:list.selected.uid}",
+                  "ck_grid": "{value:grid.selected.uid}"
+                },
+                "args": "{value:list.selected.uid}"
+              }
+            }
+          }
+        },
+        {
+          "shortcut": "⌘Y",
+          "action": {
+            "type": "json",
+            "src": {
+              "finish": {
+                "variables": {
+                  "ck_action": "quicklook",
+                  "ck_uid": "{value:list.selected.uid}",
+                  "ck_grid": "{value:grid.selected.uid}"
+                },
+                "args": "{value:list.selected.uid}"
+              }
+            }
+          }
+        },
+        {
+          "shortcut": "⌘K",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "menu",
+              "{value:list.selected.uid}",
+              "{value:grid.selected.uid}"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘1",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "filter",
+              "all"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘2",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "filter",
+              "text"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘3",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "filter",
+              "links"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘4",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "filter",
+              "code"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘5",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "filter",
+              "images"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘6",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "filter",
+              "files"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘7",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "filter",
+              "colors"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘8",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "filter",
+              "pinned"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌥⌘↑",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "queue-move",
+              "{value:queue_list.selected.uid}",
+              "up"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌥⌘↓",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "queue-move",
+              "{value:queue_list.selected.uid}",
+              "down"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌥⌘⌫",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "queue-remove",
+              "{value:queue_list.selected.uid}"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘⇧R",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "reveal",
+              "{value:list.selected.uid}",
+              "{value:grid.selected.uid}"
+            ]
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": "view",
+          "layout": "inline",
+          "direction": "vertical",
+          "spacing": 0,
+          "constraints": {
+            "region": "top"
+          },
+          "components": [
+            {
+              "type": "view",
+              "layout": "flex",
+              "rows": 1,
+              "cols": 4,
+              "padding": 14,
+              "spacing": 10,
+              "constraints": {
+                "stretch": "horizontal"
+              },
+              "components": [
+                {
+                  "type": "imageview",
+                  "image": {
+                    "type": "symbol",
+                    "src": "magnifyingglass"
+                  },
+                  "contenttintcolour": "secondaryLabelColor",
+                  "constraints": {
+                    "grid": {
+                      "col": 0
+                    },
+                    "size": {
+                      "width": 18,
+                      "height": 18
+                    }
+                  }
+                },
+                {
+                  "type": "textfield",
+                  "id": "search",
+                  "focus": true,
+                  "bordered": false,
+                  "focusring": false,
+                  "background": "clearColor",
+                  "placeholder": "Search clipboard history",
+                  "font": {
+                    "size": 20
+                  },
+                  "constraints": {
+                    "grid": {
+                      "col": 1,
+                      "colweight": 1.0
+                    }
+                  },
+                  "events": [
+                    {
+                      "triggers": "changed",
+                      "action": {
+                        "type": "script",
+                        "src": "bin/clipboard",
+                        "args": [
+                          "render",
+                          "",
+                          "{value:search.text}"
+                        ]
+                      }
+                    },
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "script",
+                        "src": "bin/clipboard",
+                        "args": [
+                          "enter",
+                          "{value:list.selected.uid}",
+                          "{value:grid.selected.uid}"
+                        ]
+                      }
+                    }
+                  ],
+                  "accessibility": {
+                    "label": "Search clipboard history"
+                  }
+                },
+                {
+                  "type": "button",
+                  "id": "queue_chip",
+                  "text": "Queue 0",
+                  "hidden": true,
+                  "bordershape": "capsule",
+                  "effect": "glass",
+                  "font": {
+                    "size": "small"
+                  },
+                  "tooltip": "Show Paste Queue (⌘U)",
+                  "constraints": {
+                    "grid": {
+                      "col": 2
+                    }
+                  },
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "script",
+                        "src": "bin/clipboard",
+                        "args": [
+                          "queue-toggle"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "{fileraw:cache/header_icon.json}"
+              ]
+            },
+            "{fileraw:cache/filter_pills.json}",
+            {
+              "type": "view",
+              "background": "#7F7F7F1F",
+              "constraints": {
+                "size": {
+                  "height": 1
+                },
+                "stretch": "horizontal"
+              },
+              "layout": "stack"
+            }
+          ]
+        },
+        {
+          "type": "view",
+          "layout": "border",
+          "spacing": 0,
+          "constraints": {
+            "region": "left",
+            "size": {
+              "width": 330
+            }
+          },
+          "components": [
+            {
+              "type": "view",
+              "layout": "stack",
+              "padding": 8,
+              "constraints": {
+                "region": "centre"
+              },
+              "components": [
+                {
+                  "type": "view",
+                  "id": "empty_label",
+                  "hidden": true,
+                  "layout": "inline",
+                  "direction": "vertical",
+                  "spacing": 6,
+                  "constraints": {
+                    "position": "centre"
+                  },
+                  "components": [
+                    {
+                      "type": "imageview",
+                      "image": {
+                        "type": "symbol",
+                        "src": "doc.on.clipboard",
+                        "size": {
+                          "width": 28,
+                          "height": 28
+                        }
+                      },
+                      "contenttintcolour": "tertiaryLabelColor",
+                      "constraints": {
+                        "position": "centre",
+                        "size": {
+                          "width": 28,
+                          "height": 28
+                        }
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "text": "No Matching Entries",
+                      "textalign": "centre",
+                      "colour": "secondaryLabelColor",
+                      "font": {
+                        "weight": "medium"
+                      }
+                    }
+                  ]
+                },
+                "{fileraw:cache/sidebar_list.json}",
+                {
+                  "type": "dataview",
+                  "id": "grid",
+                  "cols": 3,
+                  "spacing": 4,
+                  "hidden": true,
+                  "cell": {
+                    "height": 104,
+                    "root": {
+                      "type": "view",
+                      "id": "cell",
+                      "layout": "stack",
+                      "padding": 4,
+                      "cornerradius": 10,
+                      "components": [
+                        {
+                          "type": "view",
+                          "layout": "stack",
+                          "cornerradius": 7,
+                          "cliptobounds": true,
+                          "background": "quaternarySystemFillColor",
+                          "components": [
+                            {
+                              "type": "imageview",
+                              "id": "thumb",
+                              "image": null,
+                              "resize": "fill"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "init": {
+                      "cell.background": null
+                    },
+                    "selected": {
+                      "cell.background": "alfredSelectedResultBackgroundColor"
+                    }
+                  },
+                  "data": {
+                    "type": "basic",
+                    "src": []
+                  },
+                  "events": [
+                    {
+                      "triggers": "changed",
+                      "action": {
+                        "type": "script",
+                        "src": "bin/clipboard",
+                        "args": [
+                          "preview",
+                          "",
+                          "{value:grid.selected.uid}"
+                        ],
+                        "async": false
+                      }
+                    },
+                    {
+                      "triggers": "doubleclicked",
+                      "action": {
+                        "type": "script",
+                        "src": "bin/clipboard",
+                        "args": [
+                          "enter",
+                          "",
+                          "{value:grid.selected.uid}"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "view",
+              "background": "#7F7F7F1F",
+              "constraints": {
+                "region": "right",
+                "size": {
+                  "width": 1
+                }
+              },
+              "layout": "stack"
+            }
+          ]
+        },
+        {
+          "type": "view",
+          "layout": "stack",
+          "constraints": {
+            "region": "centre"
+          },
+          "components": [
+            "{fileraw:cache/preview_panel.json}",
+            {
+              "type": "view",
+              "id": "queue_panel",
+              "hidden": true,
+              "layout": "border",
+              "padding": 14,
+              "spacing": 12,
+              "components": [
+                {
+                  "type": "view",
+                  "layout": "flex",
+                  "rows": 1,
+                  "cols": 2,
+                  "constraints": {
+                    "region": "top"
+                  },
+                  "components": [
+                    {
+                      "type": "label",
+                      "text": "Paste Queue",
+                      "font": {
+                        "size": "large",
+                        "weight": "semibold"
+                      },
+                      "constraints": {
+                        "grid": {
+                          "col": 0,
+                          "colweight": 1.0
+                        }
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "text": "Merged with blank lines",
+                      "colour": "secondaryLabelColor",
+                      "font": {
+                        "size": "small"
+                      },
+                      "constraints": {
+                        "grid": {
+                          "col": 1
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "view",
+                  "layout": "stack",
+                  "cornerradius": 12,
+                  "padding": 6,
+                  "constraints": {
+                    "region": "centre"
+                  },
+                  "components": [
+                    {
+                      "type": "dataview",
+                      "id": "queue_list",
+                      "placeholder": "Add text entries with ⌘↵",
+                      "spacing": 2,
+                      "cell": {
+                        "height": 36,
+                        "root": {
+                          "type": "view",
+                          "layout": "flex",
+                          "rows": 1,
+                          "cols": 4,
+                          "padding": 6,
+                          "spacing": 2,
+                          "components": [
+                            {
+                              "type": "label",
+                              "id": "title",
+                              "text": "",
+                              "constraints": {
+                                "grid": {
+                                  "col": 0,
+                                  "colweight": 1.0
+                                },
+                                "position": "left"
+                              }
+                            },
+                            {
+                              "type": "button",
+                              "id": "up",
+                              "image": {
+                                "type": "symbol",
+                                "src": "chevron.up"
+                              },
+                              "text": "",
+                              "bordered": false,
+                              "tooltip": "Move up",
+                              "accessibility": {
+                                "label": "Move up"
+                              },
+                              "events": [
+                                {
+                                  "triggers": "actioned",
+                                  "action": {
+                                    "type": "script",
+                                    "src": "bin/clipboard",
+                                    "args": [
+                                      "queue-move",
+                                      "{data:uid}",
+                                      "up"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "constraints": {
+                                "grid": {
+                                  "col": 1
+                                },
+                                "position": "centre"
+                              },
+                              "contenttintcolour": "secondaryLabelColor"
+                            },
+                            {
+                              "type": "button",
+                              "id": "down",
+                              "image": {
+                                "type": "symbol",
+                                "src": "chevron.down"
+                              },
+                              "text": "",
+                              "bordered": false,
+                              "tooltip": "Move down",
+                              "accessibility": {
+                                "label": "Move down"
+                              },
+                              "events": [
+                                {
+                                  "triggers": "actioned",
+                                  "action": {
+                                    "type": "script",
+                                    "src": "bin/clipboard",
+                                    "args": [
+                                      "queue-move",
+                                      "{data:uid}",
+                                      "down"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "constraints": {
+                                "grid": {
+                                  "col": 2
+                                },
+                                "position": "centre"
+                              },
+                              "contenttintcolour": "secondaryLabelColor"
+                            },
+                            {
+                              "type": "button",
+                              "id": "remove",
+                              "image": {
+                                "type": "symbol",
+                                "src": "xmark.circle.fill"
+                              },
+                              "text": "",
+                              "bordered": false,
+                              "tooltip": "Remove from queue",
+                              "accessibility": {
+                                "label": "Remove from queue"
+                              },
+                              "events": [
+                                {
+                                  "triggers": "actioned",
+                                  "action": {
+                                    "type": "script",
+                                    "src": "bin/clipboard",
+                                    "args": [
+                                      "queue-remove",
+                                      "{data:uid}"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "constraints": {
+                                "grid": {
+                                  "col": 3
+                                },
+                                "position": "centre"
+                              },
+                              "contenttintcolour": "secondaryLabelColor"
+                            }
+                          ],
+                          "id": "cell",
+                          "cornerradius": 6
+                        },
+                        "init": {
+                          "cell.background": null,
+                          "title.colour": "labelColor",
+                          "up.contenttintcolour": "secondaryLabelColor",
+                          "down.contenttintcolour": "secondaryLabelColor",
+                          "remove.contenttintcolour": "secondaryLabelColor"
+                        },
+                        "selected": {
+                          "cell.background": "alfredSelectedResultBackgroundColor",
+                          "title.colour": "alfredSelectedResultTextColor",
+                          "up.contenttintcolour": "alfredSelectedResultTextColor",
+                          "down.contenttintcolour": "alfredSelectedResultTextColor",
+                          "remove.contenttintcolour": "alfredSelectedResultTextColor"
+                        }
+                      },
+                      "data": {
+                        "type": "basic",
+                        "src": []
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "view",
+                  "layout": "inline",
+                  "spacing": 8,
+                  "constraints": {
+                    "region": "bottom",
+                    "position": "right"
+                  },
+                  "components": [
+                    {
+                      "type": "button",
+                      "text": "Back",
+                      "bordershape": "capsule",
+                      "effect": "glass",
+                      "events": [
+                        {
+                          "triggers": "actioned",
+                          "action": {
+                            "type": "script",
+                            "src": "bin/clipboard",
+                            "args": [
+                              "queue-toggle"
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "button",
+                      "id": "merge_button",
+                      "text": "Merge and Paste",
+                      "bordershape": "capsule",
+                      "effect": "glass",
+                      "contenttintcolour": "controlAccentColor",
+                      "events": [
+                        {
+                          "triggers": "actioned",
+                          "action": {
+                            "type": "script",
+                            "src": "bin/clipboard",
+                            "args": [
+                              "merge"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "view",
+          "layout": "inline",
+          "direction": "vertical",
+          "spacing": 0,
+          "constraints": {
+            "region": "bottom"
+          },
+          "components": [
+            {
+              "type": "view",
+              "background": "#7F7F7F1F",
+              "constraints": {
+                "size": {
+                  "height": 1
+                },
+                "stretch": "horizontal"
+              },
+              "layout": "stack"
+            },
+            {
+              "type": "view",
+              "layout": "flex",
+              "rows": 1,
+              "cols": 4,
+              "padding": 8,
+              "spacing": 8,
+              "constraints": {
+                "stretch": "horizontal"
+              },
+              "components": [
+                "{fileraw:cache/footer_status.json}",
+                {
+                  "type": "button",
+                  "text": "Paste",
+                  "bordered": false,
+                  "font": {
+                    "size": "small",
+                    "weight": "medium"
+                  },
+                  "constraints": {
+                    "grid": {
+                      "col": 1
+                    }
+                  },
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "script",
+                        "src": "bin/clipboard",
+                        "args": [
+                          "enter",
+                          "{value:list.selected.uid}",
+                          "{value:grid.selected.uid}"
+                        ]
+                      }
+                    }
+                  ],
+                  "accessibility": {
+                    "label": "Paste"
+                  }
+                },
+                {
+                  "type": "imageview",
+                  "image": {
+                    "type": "symbol",
+                    "src": "return"
+                  },
+                  "contenttintcolour": "secondaryLabelColor",
+                  "constraints": {
+                    "grid": {
+                      "col": 2
+                    },
+                    "size": {
+                      "width": 12,
+                      "height": 12
+                    },
+                    "position": "centre",
+                    "insets": {
+                      "right": 4
+                    }
+                  }
+                },
+                {
+                  "type": "button",
+                  "id": "actions_button",
+                  "text": "Actions  ⌘K",
+                  "bordered": false,
+                  "font": {
+                    "size": "small",
+                    "weight": "medium"
+                  },
+                  "constraints": {
+                    "grid": {
+                      "col": 3
+                    }
+                  },
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "script",
+                        "src": "bin/clipboard",
+                        "args": [
+                          "menu",
+                          "{value:list.selected.uid}",
+                          "{value:grid.selected.uid}"
+                        ]
+                      }
+                    }
+                  ],
+                  "accessibility": {
+                    "label": "Actions"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

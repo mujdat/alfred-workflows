@@ -1,0 +1,107 @@
+#!/usr/bin/python3
+"""Package one workflow as an .alfredworkflow file.
+
+Usage: tools/package-workflow <name> <version> [<output folder>]
+
+<name> is a folder in workflows/, <version> must equal the version in its
+info.plist, and the file lands in <output folder> (default: dist/). Only files git tracks are packed,
+without tests/ and .gitignore. A workflow whose build.sh compiles alfredkit gets
+a copy of alfredkit/ inside it, so it builds on its own after an import.
+"""
+import io
+import os
+import plistlib
+import re
+import subprocess
+import sys
+import zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+VERSION = re.compile(r"^\d+\.\d+\.\d+$")
+SKIPPED = ("tests/", ".gitignore")
+FIXED_TIME = (2026, 1, 1, 0, 0, 0)
+
+
+class PackageError(Exception):
+    pass
+
+
+def tracked(path):
+    output = subprocess.run(
+        ["git", "-C", ROOT, "ls-files", "-z", "--", path],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    return sorted(name for name in output.split("\0") if name)
+
+
+def entries(name):
+    folder = f"workflows/{name}/"
+    files = [path for path in tracked(folder) if not path[len(folder):].startswith(SKIPPED)]
+
+    if not files:
+        raise PackageError(f"no tracked workflow at {folder}")
+
+    packed = [(path[len(folder):], path) for path in files]
+
+    build = os.path.join(ROOT, folder, "build.sh")
+    if os.path.exists(build) and "alfredkit" in open(build).read():
+        packed += [(path, path) for path in tracked("alfredkit/")]
+
+    return sorted(packed)
+
+
+def declared_info(name):
+    with open(os.path.join(ROOT, "workflows", name, "info.plist"), "rb") as handle:
+        return plistlib.load(handle)
+
+
+def package(name, version, output):
+    if not VERSION.match(version):
+        raise PackageError(f"version must look like 1.2.3, not {version!r}")
+
+    packed = entries(name)
+    info = declared_info(name)
+    if info.get("version") != version:
+        raise PackageError(f"workflows/{name}/info.plist has version {info.get('version')!r}, not {version!r}; bump it there first")
+    title = info.get("name") or name
+
+    os.makedirs(output, exist_ok=True)
+    buffer = io.BytesIO()
+
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for inside, source in packed:
+            full = os.path.join(ROOT, source)
+            with open(full, "rb") as handle:
+                data = handle.read()
+
+            entry = zipfile.ZipInfo(inside, FIXED_TIME)
+            entry.compress_type = zipfile.ZIP_DEFLATED
+            entry.external_attr = (0o755 if os.access(full, os.X_OK) else 0o644) << 16
+            archive.writestr(entry, data)
+
+    target = os.path.join(output, f"{title}.alfredworkflow")
+    with open(target, "wb") as handle:
+        handle.write(buffer.getvalue())
+    return target
+
+
+def main(arguments):
+    if len(arguments) not in (2, 3):
+        print(__doc__.strip(), file=sys.stderr)
+        return 64
+
+    name, version = arguments[0], arguments[1]
+    output = arguments[2] if len(arguments) == 3 else os.path.join(ROOT, "dist")
+
+    try:
+        print(package(name, version, output))
+    except PackageError as error:
+        print(f"package-workflow: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

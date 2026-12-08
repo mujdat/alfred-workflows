@@ -1,0 +1,144 @@
+{
+  "type": "dataview",
+  "id": "list",
+  "cols": 1,
+  "spacing": 2,
+  "accessibility": {
+    "label": "Prompts"
+  },
+  "cell": {
+    "height": 44,
+    "root": {
+      "type": "view",
+      "id": "cell",
+      "layout": "flex",
+      "rows": 2,
+      "cols": 2,
+      "padding": 6,
+      "spacing": 2,
+      "cornerradius": 8,
+      "components": [
+        {
+          "type": "view",
+          "id": "badge",
+          "layout": "stack",
+          "cornerradius": 6,
+          "cliptobounds": true,
+          "constraints": {
+            "grid": {
+              "col": 0,
+              "row": 0,
+              "rowspan": 2
+            },
+            "size": {
+              "width": 26,
+              "height": 26
+            },
+            "position": "centre"
+          },
+          "components": [
+            {
+              "type": "imageview",
+              "id": "icon",
+              "image": {
+                "type": "symbol",
+                "src": "text.bubble.fill"
+              },
+              "resize": "fit",
+              "contenttintcolour": "secondaryLabelColor",
+              "constraints": {
+                "position": "centre",
+                "size": {
+                  "width": 14,
+                  "height": 14
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "label",
+          "id": "title",
+          "text": "",
+          "font": {
+            "size": 13,
+            "weight": "medium"
+          },
+          "linebreak": "truncatetail",
+          "constraints": {
+            "grid": {
+              "col": 1,
+              "row": 0,
+              "colweight": 1.0
+            },
+            "insets": {
+              "left": 8
+            }
+          }
+        },
+        {
+          "type": "label",
+          "id": "subtitle",
+          "text": "",
+          "font": {
+            "size": "small"
+          },
+          "colour": "secondaryLabelColor",
+          "linebreak": "truncatetail",
+          "constraints": {
+            "grid": {
+              "col": 1,
+              "row": 1,
+              "colweight": 1.0
+            },
+            "insets": {
+              "left": 8
+            }
+          }
+        }
+      ]
+    },
+    "init": {
+      "cell.background": null,
+      "title.colour": "labelColor",
+      "subtitle.colour": "secondaryLabelColor",
+      "subtitle.opacity": 1.0
+    },
+    "selected": {
+      "cell.background": "alfredSelectedResultBackgroundColor",
+      "title.colour": "alfredSelectedResultTextColor",
+      "subtitle.colour": "alfredSelectedResultTextColor",
+      "subtitle.opacity": 0.75
+    }
+  },
+  "data": {
+    "type": "basic",
+    "src": []
+  },
+  "events": [
+    {
+      "triggers": "changed",
+      "action": {
+        "type": "script",
+        "src": "bin/teleprompter",
+        "args": [
+          "preview",
+          "{value:list.selected.uid}"
+        ],
+        "async": false
+      }
+    },
+    {
+      "triggers": "doubleclicked",
+      "action": {
+        "type": "script",
+        "src": "bin/teleprompter",
+        "args": [
+          "use",
+          "{value:list.selected.uid}",
+          "paste"
+        ]
+      }
+    }
+  ]
+}

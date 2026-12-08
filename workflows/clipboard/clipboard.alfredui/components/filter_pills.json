@@ -1,0 +1,288 @@
+{
+  "type": "view",
+  "id": "filter_pills",
+  "layout": "inline",
+  "spacing": 6,
+  "constraints": {
+    "position": "left",
+    "insets": {
+      "left": 12,
+      "right": 12,
+      "bottom": 8
+    }
+  },
+  "components": [
+    {
+      "type": "button",
+      "id": "pill_all",
+      "text": "All",
+      "bordershape": "capsule",
+      "bordered": true,
+      "font": {
+        "size": 13
+      },
+      "tooltip": "Show all entries (⌘1)",
+      "accessibility": {
+        "label": "All"
+      },
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "filter",
+              "all"
+            ]
+          }
+        }
+      ],
+      "effect": "glass",
+      "constraints": {
+        "size": {
+          "width": 50,
+          "height": 24
+        }
+      }
+    },
+    {
+      "type": "button",
+      "id": "pill_text",
+      "text": "Text",
+      "bordershape": "capsule",
+      "bordered": false,
+      "font": {
+        "size": 13
+      },
+      "tooltip": "Show text (⌘2)",
+      "accessibility": {
+        "label": "Text"
+      },
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "filter",
+              "text"
+            ]
+          }
+        }
+      ],
+      "effect": "default",
+      "constraints": {
+        "size": {
+          "width": 60,
+          "height": 24
+        }
+      }
+    },
+    {
+      "type": "button",
+      "id": "pill_links",
+      "text": "Links",
+      "bordershape": "capsule",
+      "bordered": false,
+      "font": {
+        "size": 13
+      },
+      "tooltip": "Show links (⌘3)",
+      "accessibility": {
+        "label": "Links"
+      },
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "filter",
+              "links"
+            ]
+          }
+        }
+      ],
+      "effect": "default",
+      "constraints": {
+        "size": {
+          "width": 66,
+          "height": 24
+        }
+      }
+    },
+    {
+      "type": "button",
+      "id": "pill_code",
+      "text": "Code",
+      "bordershape": "capsule",
+      "bordered": false,
+      "font": {
+        "size": 13
+      },
+      "tooltip": "Show code (⌘4)",
+      "accessibility": {
+        "label": "Code"
+      },
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "filter",
+              "code"
+            ]
+          }
+        }
+      ],
+      "effect": "default",
+      "constraints": {
+        "size": {
+          "width": 67,
+          "height": 24
+        }
+      }
+    },
+    {
+      "type": "button",
+      "id": "pill_images",
+      "text": "Images",
+      "bordershape": "capsule",
+      "bordered": false,
+      "font": {
+        "size": 13
+      },
+      "tooltip": "Show images (⌘5)",
+      "accessibility": {
+        "label": "Images"
+      },
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "filter",
+              "images"
+            ]
+          }
+        }
+      ],
+      "effect": "default",
+      "constraints": {
+        "size": {
+          "width": 78,
+          "height": 24
+        }
+      }
+    },
+    {
+      "type": "button",
+      "id": "pill_files",
+      "text": "Files",
+      "bordershape": "capsule",
+      "bordered": false,
+      "font": {
+        "size": 13
+      },
+      "tooltip": "Show files (⌘6)",
+      "accessibility": {
+        "label": "Files"
+      },
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "filter",
+              "files"
+            ]
+          }
+        }
+      ],
+      "effect": "default",
+      "constraints": {
+        "size": {
+          "width": 62,
+          "height": 24
+        }
+      }
+    },
+    {
+      "type": "button",
+      "id": "pill_colors",
+      "text": "Colors",
+      "bordershape": "capsule",
+      "bordered": false,
+      "font": {
+        "size": 13
+      },
+      "tooltip": "Show colors (⌘7)",
+      "accessibility": {
+        "label": "Colors"
+      },
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "filter",
+              "colors"
+            ]
+          }
+        }
+      ],
+      "effect": "default",
+      "constraints": {
+        "size": {
+          "width": 74,
+          "height": 24
+        }
+      }
+    },
+    {
+      "type": "button",
+      "id": "pill_pinned",
+      "text": "Pinned",
+      "bordershape": "capsule",
+      "bordered": false,
+      "font": {
+        "size": 13
+      },
+      "tooltip": "Show pinned (⌘8)",
+      "accessibility": {
+        "label": "Pinned"
+      },
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "bin/clipboard",
+            "args": [
+              "filter",
+              "pinned"
+            ]
+          }
+        }
+      ],
+      "effect": "default",
+      "constraints": {
+        "size": {
+          "width": 76,
+          "height": 24
+        }
+      }
+    }
+  ]
+}

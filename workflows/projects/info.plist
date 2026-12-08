@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>bundleid</key>
+	<string>dev.mujdat.projects</string>
+	<key>category</key>
+	<string>Productivity</string>
+	<key>connections</key>
+	<dict>
+		<key>2E014464-A805-4DEE-B618-AEA39FFA4833</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>04EFC884-30CE-4856-AACF-FD1478AD3490</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+			<dict>
+				<key>destinationuid</key>
+				<string>42B04674-8DCA-478F-BB7C-4A073634AB82</string>
+				<key>modifiers</key>
+				<integer>1048576</integer>
+				<key>modifiersubtext</key>
+				<string>Open in new Rex session</string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>42B04674-8DCA-478F-BB7C-4A073634AB82</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>EBA54BBD-987A-43DB-B522-D1919BE60DDE</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+	</dict>
+	<key>createdby</key>
+	<string>Müjdat Korkmaz</string>
+	<key>description</key>
+	<string>Search project folders in ~/Developer without Spotlight</string>
+	<key>disabled</key>
+	<false/>
+	<key>name</key>
+	<string>Projects</string>
+	<key>objects</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<true/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<true/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
+				<key>argumenttype</key>
+				<integer>1</integer>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>keyword</key>
+				<string>dev</string>
+				<key>queuedelaycustom</key>
+				<integer>3</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>1</integer>
+				<key>runningsubtext</key>
+				<string></string>
+				<key>script</key>
+				<string>root="${projects_folder:-$HOME/Developer}"
+root="${root/#\~/$HOME}"
+root="${root%/}"
+shown="${root/#$HOME/~}"
+escape() { local s=${1//\\/\\\\}; print -rn -- "${s//\"/\\\"}" }
+opener="${open_with:-Terminal}"
+opener_name=$(escape "${${opener:t}%.app}")
+
+if [[ ! -d "$root" ]]; then
+  print -r -- "{\"items\":[{\"title\":\"$(escape "$shown") doesn't exist\",\"subtitle\":\"Set the Projects folder in the workflow's Configure Workflow\",\"valid\":false}]}"
+  exit
+fi
+
+items=()
+for dir in "$root"/*(/N) "$root"/*/*(/N); do
+  rel=${dir#$root/}
+  name=$(escape "${dir:t}")
+  path=$(escape "$dir")
+  parent=$(escape "$shown/${rel:h}")
+  [[ $rel != */* ]] &amp;&amp; parent=$(escape "$shown")
+  items+=("{\"uid\":\"$path\",\"type\":\"file:skipcheck\",\"title\":\"$name\",\"subtitle\":\"$parent\",\"arg\":\"$path\",\"match\":\"$name $(escape "${rel//[\/_-]/ }")\",\"icon\":{\"type\":\"fileicon\",\"path\":\"$path\"},\"mods\":{\"cmd\":{\"subtitle\":\"Open in $opener_name\",\"arg\":\"$path\"}}}")
+done
+
+print -r -- "{\"items\":[${(j:,:)items}]}"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>subtext</key>
+				<string>Open a ~/Developer folder (⌘ for Rex)</string>
+				<key>title</key>
+				<string>Projects</string>
+				<key>type</key>
+				<integer>11</integer>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.scriptfilter</string>
+			<key>uid</key>
+			<string>2E014464-A805-4DEE-B618-AEA39FFA4833</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>openwith</key>
+				<string></string>
+				<key>sourcefile</key>
+				<string></string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.openfile</string>
+			<key>uid</key>
+			<string>04EFC884-30CE-4856-AACF-FD1478AD3490</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>dir="$1"
+opener="${open_with:-Terminal}"
+
+if [[ "${${opener:t}%.app}" == Rex ]]; then
+  rex="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
+  session_id=$("$rex" new "${dir:t}" -c "$dir" --json | /usr/bin/sed -n 's/.*"session_id": *"\([^"]*\)".*/\1/p' | /usr/bin/head -1)
+
+  if [[ -z $session_id ]]; then
+    print "Rex didn't open a session in ${dir:t}."
+    exit
+  fi
+
+  "$rex" do session.select session_id="$session_id"
+  /usr/bin/open -a Rex
+  exit
+fi
+
+/usr/bin/open -a "$opener" "$dir" 2&gt;/dev/null || print "Couldn't open ${dir:t} with $opener. Set an installed app in the workflow's Configure Workflow."</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>11</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>42B04674-8DCA-478F-BB7C-4A073634AB82</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>lastpathcomponent</key>
+				<false/>
+				<key>onlyshowifquerypopulated</key>
+				<true/>
+				<key>removeextension</key>
+				<false/>
+				<key>text</key>
+				<string>{query}</string>
+				<key>title</key>
+				<string>Projects</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.output.notification</string>
+			<key>uid</key>
+			<string>EBA54BBD-987A-43DB-B522-D1919BE60DDE</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>readme</key>
+	<string>Finds project folders in a folder you choose without Spotlight, so folders excluded from indexing still show up. Details: README.md in this workflow's folder.</string>
+	<key>uidata</key>
+	<dict>
+		<key>04EFC884-30CE-4856-AACF-FD1478AD3490</key>
+		<dict>
+			<key>xpos</key>
+			<real>280</real>
+			<key>ypos</key>
+			<real>30</real>
+		</dict>
+		<key>2E014464-A805-4DEE-B618-AEA39FFA4833</key>
+		<dict>
+			<key>xpos</key>
+			<real>30</real>
+			<key>ypos</key>
+			<real>30</real>
+		</dict>
+		<key>42B04674-8DCA-478F-BB7C-4A073634AB82</key>
+		<dict>
+			<key>xpos</key>
+			<real>280</real>
+			<key>ypos</key>
+			<real>160</real>
+		</dict>
+		<key>EBA54BBD-987A-43DB-B522-D1919BE60DDE</key>
+		<dict>
+			<key>xpos</key>
+			<integer>480</integer>
+			<key>ypos</key>
+			<integer>160</integer>
+		</dict>
+	</dict>
+	<key>userconfigurationconfig</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>~/Developer</string>
+				<key>placeholder</key>
+				<string>~/Developer</string>
+				<key>required</key>
+				<true/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>The folder whose subfolders, one and two levels deep, are listed. ~ stands for your home folder.</string>
+			<key>label</key>
+			<string>Projects folder</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>projects_folder</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>Terminal</string>
+				<key>placeholder</key>
+				<string>Terminal</string>
+				<key>required</key>
+				<true/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>The app ⌘↩ opens the folder in, by name (Terminal, Ghostty, Visual Studio Code) or path. With Rex, ⌘↩ starts a new Rex session named after the folder.</string>
+			<key>label</key>
+			<string>Open with</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>open_with</string>
+		</dict>
+	</array>
+	<key>variablesdontexport</key>
+	<array/>
+	<key>version</key>
+	<string>1.0.0</string>
+	<key>webaddress</key>
+	<string>https://mujdat.dev</string>
+</dict>
+</plist>

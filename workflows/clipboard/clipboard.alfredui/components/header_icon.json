@@ -1,0 +1,19 @@
+{
+  "type": "imageview",
+  "id": "header_icon",
+  "image": null,
+  "resize": "fit",
+  "accessibility": {
+    "label": "Clipboard"
+  },
+  "constraints": {
+    "grid": {
+      "col": 3
+    },
+    "size": {
+      "width": 30,
+      "height": 30
+    },
+    "position": "centre"
+  }
+}

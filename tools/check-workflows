@@ -1,0 +1,141 @@
+#!/usr/bin/python3
+"""Check every workflow's files and the metadata Alfred shows for it.
+
+Usage: tools/check-workflows [<repo root>]
+
+Each workflows/<folder>/info.plist must parse and carry the metadata in
+EXPECTED, a category from CATEGORIES (Alfred's defaults, which every Alfred has), a name whose kebab case is the folder name, a bundle ID built from
+it, a readme that ends with README_ENDING, and a version like 1.2.3, which a
+release tag must match.
+Each workflow needs a README.md, every ui.json and component must parse, and
+the bug report template must list exactly the workflows' names.
+"""
+import glob
+import json
+import os
+import plistlib
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EXPECTED = {
+    "createdby": "Müjdat Korkmaz",
+    "webaddress": "https://mujdat.dev",
+}
+CATEGORIES = ("Tools", "Internet", "Productivity")
+BUNDLE_PREFIX = "dev.mujdat."
+README_ENDING = "Details: README.md in this workflow's folder."
+
+
+def kebab(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def workflow_problems(folder):
+    problems = []
+    name = os.path.basename(folder)
+    info_path = os.path.join(folder, "info.plist")
+
+    try:
+        with open(info_path, "rb") as handle:
+            info = plistlib.load(handle)
+    except Exception as error:
+        return [f"{name}: info.plist doesn't parse: {error}"]
+
+    title = info.get("name", "")
+    if not title:
+        problems.append(f"{name}: name is empty")
+    elif kebab(title) != name:
+        problems.append(f"{name}: folder should be named {kebab(title)!r} after its name {title!r}")
+
+    if info.get("bundleid") != BUNDLE_PREFIX + name:
+        problems.append(f"{name}: bundleid is {info.get('bundleid')!r}, expected {BUNDLE_PREFIX + name!r}")
+
+    for key, value in EXPECTED.items():
+        if info.get(key) != value:
+            problems.append(f"{name}: {key} is {info.get(key)!r}, expected {value!r}")
+
+    if info.get("category") not in CATEGORIES:
+        problems.append(f"{name}: category is {info.get('category')!r}, expected one of {', '.join(CATEGORIES)}")
+
+    if not str(info.get("readme", "")).endswith(README_ENDING):
+        problems.append(f"{name}: readme must end with {README_ENDING!r}")
+
+    if not re.match(r"^\d+\.\d+\.\d+$", str(info.get("version", ""))):
+        problems.append(f"{name}: version is {info.get('version')!r}, expected three numbers like 1.2.3")
+
+    if not os.path.isfile(os.path.join(folder, "README.md")):
+        problems.append(f"{name}: README.md is missing")
+
+    for path in sorted(glob.glob(os.path.join(folder, "*.alfredui", "ui.json")) + glob.glob(os.path.join(folder, "*.alfredui", "components", "*.json"))):
+        try:
+            with open(path) as handle:
+                json.load(handle)
+        except Exception as error:
+            problems.append(f"{name}: {os.path.relpath(path, folder)} doesn't parse: {error}")
+
+    return problems
+
+
+def dropdown_options(text, field):
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
+        if line.strip() != f"id: {field}":
+            continue
+        field_indent = len(line) - len(line.lstrip()) - 2
+        options = set()
+        inside = False
+        options_indent = None
+        for following in lines[index + 1:]:
+            indent = len(following) - len(following.lstrip())
+            if following.strip() and indent <= field_indent:
+                break
+            if following.strip() == "options:":
+                inside, options_indent = True, indent
+                continue
+            if inside:
+                if following.strip() and indent <= options_indent:
+                    inside = False
+                    continue
+                if following.strip().startswith("- "):
+                    options.add(following.strip()[2:].strip())
+        return options
+    return set()
+
+
+def template_problems(root, folders):
+    path = os.path.join(root, ".github", "ISSUE_TEMPLATE", "bug.yml")
+    if not os.path.exists(path):
+        return []
+
+    names = set()
+    for folder in folders:
+        try:
+            with open(os.path.join(folder, "info.plist"), "rb") as handle:
+                names.add(plistlib.load(handle).get("name", ""))
+        except Exception:
+            continue
+
+    listed = dropdown_options(open(path).read(), "workflow")
+
+    problems = [f"bug.yml: workflow dropdown lacks {name!r}" for name in sorted(names - listed)]
+    problems += [f"bug.yml: workflow dropdown lists {name!r}, which isn't a workflow" for name in sorted(listed - names)]
+    return problems
+
+
+def check(root):
+    folders = sorted(path for path in glob.glob(os.path.join(root, "workflows", "*")) if os.path.isdir(path))
+    if not folders:
+        return ["no workflows found in workflows/"]
+    return [problem for folder in folders for problem in workflow_problems(folder)] + template_problems(root, folders)
+
+
+def main(arguments):
+    problems = check(arguments[0] if arguments else ROOT)
+    for problem in problems:
+        print(problem, file=sys.stderr)
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,479 @@
+{
+  "bundleid": "dev.mujdat.teleprompter",
+  "log": {
+    "path": "teleprompter.log",
+    "level": "warning",
+    "timestamp": true,
+    "internal": true
+  },
+  "window": {
+    "title": "Teleprompter",
+    "size": {
+      "width": 880,
+      "height": 540
+    },
+    "blur": true,
+    "root": {
+      "type": "view",
+      "layout": "border",
+      "spacing": 0,
+      "events": [
+        {
+          "triggers": "launched",
+          "action": {
+            "type": "script",
+            "src": "bin/teleprompter",
+            "args": [
+              "open"
+            ],
+            "async": true
+          }
+        }
+      ],
+      "shortcuts": [
+        {
+          "shortcut": "↓",
+          "action": {
+            "type": "function",
+            "src": "list",
+            "args": "selectnext"
+          }
+        },
+        {
+          "shortcut": "↑",
+          "action": {
+            "type": "function",
+            "src": "list",
+            "args": "selectprevious"
+          }
+        },
+        {
+          "shortcut": "⌘C",
+          "action": {
+            "type": "script",
+            "src": "bin/teleprompter",
+            "args": [
+              "use",
+              "{value:list.selected.uid}",
+              "copy"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘E",
+          "action": {
+            "type": "script",
+            "src": "bin/teleprompter",
+            "args": [
+              "edit",
+              "{value:list.selected.uid}"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘⇧E",
+          "action": {
+            "type": "script",
+            "src": "bin/teleprompter",
+            "args": [
+              "variables",
+              "{value:list.selected.uid}"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘N",
+          "action": {
+            "type": "script",
+            "src": "bin/teleprompter",
+            "args": [
+              "new"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘D",
+          "action": {
+            "type": "script",
+            "src": "bin/teleprompter",
+            "args": [
+              "duplicate",
+              "{value:list.selected.uid}"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘O",
+          "action": {
+            "type": "script",
+            "src": "bin/teleprompter",
+            "args": [
+              "open-file",
+              "{value:list.selected.uid}"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌥⌘⌫",
+          "action": {
+            "type": "script",
+            "src": "bin/teleprompter",
+            "args": [
+              "delete",
+              "{value:list.selected.uid}"
+            ]
+          }
+        },
+        {
+          "shortcut": "⌘K",
+          "action": {
+            "type": "script",
+            "src": "bin/teleprompter",
+            "args": [
+              "menu",
+              "{value:list.selected.uid}"
+            ]
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": "view",
+          "layout": "inline",
+          "direction": "vertical",
+          "spacing": 0,
+          "constraints": {
+            "region": "top"
+          },
+          "components": [
+            {
+              "type": "view",
+              "layout": "flex",
+              "rows": 1,
+              "cols": 4,
+              "padding": 14,
+              "spacing": 10,
+              "constraints": {
+                "stretch": "horizontal"
+              },
+              "components": [
+                {
+                  "type": "imageview",
+                  "image": {
+                    "type": "symbol",
+                    "src": "magnifyingglass"
+                  },
+                  "contenttintcolour": "secondaryLabelColor",
+                  "constraints": {
+                    "grid": {
+                      "col": 0
+                    },
+                    "size": {
+                      "width": 18,
+                      "height": 18
+                    }
+                  }
+                },
+                {
+                  "type": "textfield",
+                  "id": "search",
+                  "focus": true,
+                  "bordered": false,
+                  "focusring": false,
+                  "background": "clearColor",
+                  "placeholder": "Search prompts",
+                  "font": {
+                    "size": 20
+                  },
+                  "constraints": {
+                    "grid": {
+                      "col": 1,
+                      "colweight": 1.0
+                    }
+                  },
+                  "events": [
+                    {
+                      "triggers": "changed",
+                      "action": {
+                        "type": "script",
+                        "src": "bin/teleprompter",
+                        "args": [
+                          "render",
+                          "{value:search.text}"
+                        ]
+                      }
+                    },
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "script",
+                        "src": "bin/teleprompter",
+                        "args": [
+                          "use",
+                          "{value:list.selected.uid}",
+                          "paste"
+                        ]
+                      }
+                    }
+                  ],
+                  "accessibility": {
+                    "label": "Search prompts"
+                  }
+                },
+                {
+                  "type": "button",
+                  "id": "new_button",
+                  "text": "New",
+                  "bordershape": "capsule",
+                  "effect": "glass",
+                  "font": {
+                    "size": "small"
+                  },
+                  "tooltip": "New Prompt (⌘N)",
+                  "constraints": {
+                    "grid": {
+                      "col": 2
+                    }
+                  },
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "script",
+                        "src": "bin/teleprompter",
+                        "args": [
+                          "new"
+                        ]
+                      }
+                    }
+                  ],
+                  "accessibility": {
+                    "label": "New prompt"
+                  }
+                },
+                "{fileraw:cache/header_icon.json}"
+              ]
+            },
+            {
+              "type": "view",
+              "background": "#7F7F7F1F",
+              "constraints": {
+                "size": {
+                  "height": 1
+                },
+                "stretch": "horizontal"
+              },
+              "layout": "stack"
+            }
+          ]
+        },
+        {
+          "type": "view",
+          "layout": "border",
+          "spacing": 0,
+          "constraints": {
+            "region": "left",
+            "size": {
+              "width": 330
+            }
+          },
+          "components": [
+            {
+              "type": "view",
+              "layout": "stack",
+              "padding": 8,
+              "constraints": {
+                "region": "centre"
+              },
+              "components": [
+                {
+                  "type": "view",
+                  "id": "empty_label",
+                  "hidden": true,
+                  "layout": "inline",
+                  "direction": "vertical",
+                  "spacing": 6,
+                  "constraints": {
+                    "position": "centre"
+                  },
+                  "components": [
+                    {
+                      "type": "imageview",
+                      "image": {
+                        "type": "symbol",
+                        "src": "text.bubble",
+                        "size": {
+                          "width": 28,
+                          "height": 28
+                        }
+                      },
+                      "contenttintcolour": "tertiaryLabelColor",
+                      "constraints": {
+                        "position": "centre",
+                        "size": {
+                          "width": 28,
+                          "height": 28
+                        }
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "id": "empty_text",
+                      "text": "No Matching Prompts",
+                      "textalign": "centre",
+                      "colour": "secondaryLabelColor",
+                      "font": {
+                        "weight": "medium"
+                      }
+                    }
+                  ]
+                },
+                "{fileraw:cache/sidebar_list.json}"
+              ]
+            },
+            {
+              "type": "view",
+              "background": "#7F7F7F1F",
+              "constraints": {
+                "region": "right",
+                "size": {
+                  "width": 1
+                }
+              },
+              "layout": "stack"
+            }
+          ]
+        },
+        {
+          "type": "view",
+          "layout": "stack",
+          "constraints": {
+            "region": "centre"
+          },
+          "components": [
+            "{fileraw:cache/preview_panel.json}"
+          ]
+        },
+        {
+          "type": "view",
+          "layout": "inline",
+          "direction": "vertical",
+          "spacing": 0,
+          "constraints": {
+            "region": "bottom"
+          },
+          "components": [
+            {
+              "type": "view",
+              "background": "#7F7F7F1F",
+              "constraints": {
+                "size": {
+                  "height": 1
+                },
+                "stretch": "horizontal"
+              },
+              "layout": "stack"
+            },
+            {
+              "type": "view",
+              "layout": "flex",
+              "rows": 1,
+              "cols": 4,
+              "padding": 8,
+              "spacing": 8,
+              "constraints": {
+                "stretch": "horizontal"
+              },
+              "components": [
+                "{fileraw:cache/footer_status.json}",
+                {
+                  "type": "button",
+                  "text": "Paste",
+                  "bordered": false,
+                  "font": {
+                    "size": "small",
+                    "weight": "medium"
+                  },
+                  "constraints": {
+                    "grid": {
+                      "col": 1
+                    }
+                  },
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "script",
+                        "src": "bin/teleprompter",
+                        "args": [
+                          "use",
+                          "{value:list.selected.uid}",
+                          "paste"
+                        ]
+                      }
+                    }
+                  ],
+                  "accessibility": {
+                    "label": "Paste"
+                  }
+                },
+                {
+                  "type": "imageview",
+                  "image": {
+                    "type": "symbol",
+                    "src": "return"
+                  },
+                  "contenttintcolour": "secondaryLabelColor",
+                  "constraints": {
+                    "grid": {
+                      "col": 2
+                    },
+                    "size": {
+                      "width": 12,
+                      "height": 12
+                    },
+                    "position": "centre",
+                    "insets": {
+                      "right": 4
+                    }
+                  }
+                },
+                {
+                  "type": "button",
+                  "id": "actions_button",
+                  "text": "Actions  ⌘K",
+                  "bordered": false,
+                  "font": {
+                    "size": "small",
+                    "weight": "medium"
+                  },
+                  "constraints": {
+                    "grid": {
+                      "col": 3
+                    }
+                  },
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "script",
+                        "src": "bin/teleprompter",
+                        "args": [
+                          "menu",
+                          "{value:list.selected.uid}"
+                        ]
+                      }
+                    }
+                  ],
+                  "accessibility": {
+                    "label": "Actions"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

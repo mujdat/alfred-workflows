@@ -1,0 +1,196 @@
+{
+  "type": "dataview",
+  "id": "list",
+  "cols": 1,
+  "spacing": 2,
+  "cell": {
+    "height": 44,
+    "root": {
+      "type": "view",
+      "id": "cell",
+      "layout": "flex",
+      "rows": 2,
+      "cols": 4,
+      "padding": 6,
+      "spacing": 2,
+      "cornerradius": 8,
+      "components": [
+        {
+          "type": "view",
+          "id": "badge",
+          "layout": "stack",
+          "cornerradius": 6,
+          "cliptobounds": true,
+          "constraints": {
+            "grid": {
+              "col": 0,
+              "row": 0,
+              "rowspan": 2
+            },
+            "size": {
+              "width": 26,
+              "height": 26
+            },
+            "position": "centre"
+          },
+          "components": [
+            {
+              "type": "imageview",
+              "id": "thumb",
+              "image": null,
+              "resize": "fill",
+              "hidden": true
+            },
+            {
+              "type": "imageview",
+              "id": "icon",
+              "image": null,
+              "resize": "fit",
+              "contenttintcolour": "secondaryLabelColor",
+              "constraints": {
+                "position": "centre",
+                "size": {
+                  "width": 14,
+                  "height": 14
+                }
+              }
+            }
+          ],
+          "border": {
+            "width": 0,
+            "colour": "separatorColor"
+          }
+        },
+        {
+          "type": "label",
+          "id": "title",
+          "text": "",
+          "constraints": {
+            "grid": {
+              "col": 1,
+              "row": 0,
+              "colweight": 1.0
+            },
+            "insets": {
+              "left": 8
+            }
+          }
+        },
+        {
+          "type": "label",
+          "id": "subtitle",
+          "text": "",
+          "font": {
+            "size": "small"
+          },
+          "colour": "secondaryLabelColor",
+          "constraints": {
+            "grid": {
+              "col": 1,
+              "row": 1,
+              "colweight": 1.0
+            },
+            "insets": {
+              "left": 8
+            }
+          }
+        },
+        {
+          "type": "imageview",
+          "id": "pin",
+          "image": {
+            "type": "symbol",
+            "src": "pin.fill"
+          },
+          "contenttintcolour": "secondaryLabelColor",
+          "constraints": {
+            "grid": {
+              "col": 2,
+              "row": 0,
+              "rowspan": 2
+            },
+            "size": {
+              "width": 12,
+              "height": 12
+            },
+            "position": "centre"
+          },
+          "accessibility": {
+            "label": "Pinned"
+          }
+        },
+        {
+          "type": "imageview",
+          "id": "edit",
+          "image": {
+            "type": "symbol",
+            "src": "pencil"
+          },
+          "hidden": true,
+          "accessibility": {
+            "label": "Edited"
+          },
+          "constraints": {
+            "grid": {
+              "col": 3,
+              "row": 0,
+              "rowspan": 2
+            },
+            "size": {
+              "width": 11,
+              "height": 11
+            },
+            "position": "centre"
+          }
+        }
+      ]
+    },
+    "init": {
+      "cell.background": null,
+      "title.colour": "labelColor",
+      "subtitle.colour": "secondaryLabelColor",
+      "subtitle.opacity": 1.0,
+      "pin.contenttintcolour": "secondaryLabelColor",
+      "edit.contenttintcolour": "secondaryLabelColor"
+    },
+    "selected": {
+      "cell.background": "alfredSelectedResultBackgroundColor",
+      "title.colour": "alfredSelectedResultTextColor",
+      "subtitle.colour": "alfredSelectedResultTextColor",
+      "subtitle.opacity": 0.75,
+      "pin.contenttintcolour": "alfredSelectedResultTextColor",
+      "edit.contenttintcolour": "alfredSelectedResultTextColor"
+    }
+  },
+  "data": {
+    "type": "basic",
+    "src": []
+  },
+  "events": [
+    {
+      "triggers": "changed",
+      "action": {
+        "type": "script",
+        "src": "bin/clipboard",
+        "args": [
+          "preview",
+          "{value:list.selected.uid}",
+          ""
+        ],
+        "async": false
+      }
+    },
+    {
+      "triggers": "doubleclicked",
+      "action": {
+        "type": "script",
+        "src": "bin/clipboard",
+        "args": [
+          "enter",
+          "{value:list.selected.uid}",
+          ""
+        ]
+      }
+    }
+  ]
+}

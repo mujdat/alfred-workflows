@@ -1,0 +1,194 @@
+{
+  "type": "view",
+  "id": "view_pills",
+  "layout": "flex",
+  "rows": 1,
+  "cols": 3,
+  "spacing": 8,
+  "constraints": {
+    "stretch": "horizontal",
+    "insets": {
+      "left": 12,
+      "right": 12,
+      "bottom": 8
+    }
+  },
+  "components": [
+    {
+      "type": "view",
+      "layout": "inline",
+      "spacing": 6,
+      "constraints": {
+        "grid": {
+          "col": 0,
+          "colweight": 1.0
+        },
+        "position": "left"
+      },
+      "components": [
+        {
+          "type": "button",
+          "id": "pill_processes",
+          "text": "Processes",
+          "bordershape": "capsule",
+          "bordered": true,
+          "effect": "glass",
+          "font": {
+            "size": 13
+          },
+          "tooltip": "Processes (⌘1)",
+          "accessibility": {
+            "label": "Processes"
+          },
+          "constraints": {
+            "size": {
+              "width": 96,
+              "height": 24
+            }
+          },
+          "events": [
+            {
+              "triggers": "actioned",
+              "action": {
+                "type": "script",
+                "src": "bin/processes",
+                "args": [
+                  "view",
+                  "processes"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "id": "pill_ports",
+          "text": "Ports",
+          "bordershape": "capsule",
+          "bordered": false,
+          "effect": "default",
+          "font": {
+            "size": 13
+          },
+          "tooltip": "Ports (⌘2)",
+          "accessibility": {
+            "label": "Ports"
+          },
+          "constraints": {
+            "size": {
+              "width": 62,
+              "height": 24
+            }
+          },
+          "events": [
+            {
+              "triggers": "actioned",
+              "action": {
+                "type": "script",
+                "src": "bin/processes",
+                "args": [
+                  "view",
+                  "ports"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "picker",
+      "id": "category_picker",
+      "selected": "apps",
+      "bordershape": "capsule",
+      "font": {
+        "size": "small"
+      },
+      "tooltip": "Show (⌘E)",
+      "accessibility": {
+        "label": "Show"
+      },
+      "constraints": {
+        "grid": {
+          "col": 1
+        }
+      },
+      "items": [
+        {
+          "text": "All",
+          "value": "all"
+        },
+        {
+          "text": "Apps",
+          "value": "apps"
+        },
+        {
+          "text": "System",
+          "value": "system"
+        },
+        {
+          "text": "Other",
+          "value": "other"
+        }
+      ],
+      "events": [
+        {
+          "triggers": "changed",
+          "action": {
+            "type": "script",
+            "src": "bin/processes",
+            "args": [
+              "category",
+              "{value:category_picker.selected}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "picker",
+      "id": "sort_picker",
+      "selected": "cpu",
+      "bordershape": "capsule",
+      "font": {
+        "size": "small"
+      },
+      "tooltip": "Sort (⌘S)",
+      "accessibility": {
+        "label": "Sort by"
+      },
+      "constraints": {
+        "grid": {
+          "col": 2
+        }
+      },
+      "items": [
+        {
+          "text": "Sort by CPU",
+          "value": "cpu"
+        },
+        {
+          "text": "Sort by Memory",
+          "value": "memory"
+        },
+        {
+          "text": "Sort by Name",
+          "value": "name"
+        }
+      ],
+      "events": [
+        {
+          "triggers": "changed",
+          "action": {
+            "type": "script",
+            "src": "bin/processes",
+            "args": [
+              "sort",
+              "{value:sort_picker.selected}"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

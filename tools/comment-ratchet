@@ -1,0 +1,407 @@
+#!/usr/bin/python3
+"""Finds code comments and keeps their number from growing.
+
+  comment-ratchet list [PATH...]   every comment as path:line: text
+  comment-ratchet count            comments and comment-only lines per file, with totals
+  comment-ratchet check [--staged] fail if a file has more comments than .comment-baseline.json allows
+  comment-ratchet update [--init]  lower the baseline to today's counts (--init: take them as they are)
+
+Tool directives (shebangs, shellcheck/swiftlint/luacheck, modelines) don't count. Files under EXCLUDED
+aren't checked; add vendored third-party files there.
+"""
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import tokenize
+
+
+
+def fail(message):
+    print(f"comment-ratchet: {message}", file=sys.stderr)
+    sys.exit(2)
+
+
+def find_root():
+    result = subprocess.run(["git", "-C", os.path.dirname(os.path.realpath(__file__)), "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+    if result.returncode:
+        fail(f"not inside a git repository: {result.stderr.strip()}")
+    return result.stdout.strip()
+
+
+ROOT = find_root()
+BASELINE = os.path.join(ROOT, ".comment-baseline.json")
+DIRECTIVE = re.compile(r"^(#!|#\s*shellcheck\b|//\s*swiftlint:|--\s*luacheck:|(#|--|//)\s*vim?:|#\s*-\*-)")
+EXCLUDED = ()
+SHELL_NAMES = {".sh", ".zsh", ".bash", ".zshrc", ".zshenv", ".zprofile", ".bashrc"}
+
+
+def language(path, text):
+    name = os.path.basename(path)
+    extension = os.path.splitext(name)[1] or (name if name.startswith(".") else "")
+    if extension == ".swift":
+        return "swift"
+    if extension == ".py":
+        return "python"
+    if extension == ".lua":
+        return "lua"
+    if extension == ".toml":
+        return "toml"
+    if extension in SHELL_NAMES:
+        return "shell"
+    first = text.split("\n", 1)[0]
+    if first.startswith("#!"):
+        if "python" in first:
+            return "python"
+        if re.search(r"\b(ba|z)?sh\b", first):
+            return "shell"
+    return None
+
+
+def swift_string_end(text, i):
+    hashes = len(re.match(r"#*", text[i:]).group(0))
+    quote_start = i + hashes
+    triple = text.startswith('"' * 3, quote_start)
+    closing = ('"' * 3 if triple else '"') + "#" * hashes
+    interpolation = "\\" + "#" * hashes + "("
+    end = quote_start + (3 if triple else 1)
+    while end < len(text):
+        if text.startswith(interpolation, end):
+            end = swift_code_end(text, end + len(interpolation))
+            continue
+        if hashes == 0 and text[end] == "\\":
+            end += 2
+            continue
+        if text.startswith(closing, end):
+            return end + len(closing)
+        if not triple and text[end] == "\n":
+            return end
+        end += 1
+    return end
+
+
+def swift_code_end(text, i):
+    depth = 1
+    while i < len(text) and depth:
+        if text[i] == '"' or (text[i] == "#" and re.match(r'#+"', text[i:])):
+            i = swift_string_end(text, i)
+            continue
+        if text[i] == "(":
+            depth += 1
+        elif text[i] == ")":
+            depth -= 1
+        i += 1
+    return i
+
+
+def swift_comments(text):
+    comments, i, line = [], 0, 1
+    while i < len(text):
+        char = text[i]
+        if text.startswith("//", i):
+            end = text.find("\n", i)
+            end = len(text) if end < 0 else end
+            comments.append((line, text[i:end]))
+            i = end
+            continue
+        if text.startswith("/*", i):
+            start_line, end, depth = line, i + 2, 1
+            while end < len(text) and depth:
+                if text.startswith("/*", end):
+                    depth, end = depth + 1, end + 2
+                elif text.startswith("*/", end):
+                    depth, end = depth - 1, end + 2
+                else:
+                    end += 1
+            comments.append((start_line, text[i:end]))
+            line += text.count("\n", i, end)
+            i = end
+            continue
+        if char == '"' or (char == "#" and re.match(r'#+"', text[i:])):
+            end = swift_string_end(text, i)
+            line += text.count("\n", i, end)
+            i = end
+            continue
+        if char == "\n":
+            line += 1
+        i += 1
+    return comments
+
+
+def python_comments(text):
+    comments = []
+    try:
+        for token in tokenize.generate_tokens(io.StringIO(text).readline):
+            if token.type == tokenize.COMMENT:
+                comments.append((token.start[0], token.string))
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+        pass
+    return comments
+
+
+def lua_comments(text):
+    comments, i, line = [], 0, 1
+    while i < len(text):
+        if text.startswith("--", i):
+            block = re.match(r"--\[(=*)\[", text[i:])
+            if block:
+                end = text.find("]" + block.group(1) + "]", i)
+                end = len(text) if end < 0 else end + len(block.group(1)) + 2
+            else:
+                end = text.find("\n", i)
+                end = len(text) if end < 0 else end
+            comments.append((line, text[i:end]))
+            line += text.count("\n", i, end)
+            i = end
+            continue
+        long_string = re.match(r"\[(=*)\[", text[i:])
+        if long_string:
+            end = text.find("]" + long_string.group(1) + "]", i)
+            end = len(text) if end < 0 else end + len(long_string.group(1)) + 2
+            line += text.count("\n", i, end)
+            i = end
+            continue
+        if text[i] in "\"'":
+            quote, end = text[i], i + 1
+            while end < len(text) and text[end] not in (quote, "\n"):
+                end += 2 if text[end] == "\\" else 1
+            i = end + 1
+            continue
+        if text[i] == "\n":
+            line += 1
+        i += 1
+    return comments
+
+
+HEREDOC = re.compile(r"<<(-?)[ \t]*(?:'([^'\n]+)'|\"([^\"\n]+)\"|\\?([^\s;&|<>()'\"]+))")
+
+
+class Unreadable(Exception):
+    pass
+
+
+def shell_comments(text):
+    comments, quote, opened, arithmetic, heredocs, line, i = [], None, 0, 0, [], 1, 0
+    while i < len(text):
+        char = text[i]
+        if char == "\n":
+            line += 1
+            i += 1
+            while heredocs and not quote and i < len(text):
+                end = text.find("\n", i)
+                end = len(text) if end < 0 else end
+                row = text[i:end]
+                i = end + 1
+                line += 1
+                word, strip_tabs, _ = heredocs[0]
+                if (row.lstrip("\t") if strip_tabs else row) == word:
+                    heredocs.pop(0)
+            continue
+        if quote:
+            if char == "\\" and quote in ('"', "$'"):
+                i += 2
+                continue
+            if char == quote[-1]:
+                quote = None
+            i += 1
+            continue
+        if char == "$" and text.startswith("'", i + 1):
+            quote, opened = "$'", line
+            i += 2
+            continue
+        if char in "\"'`":
+            quote, opened = char, line
+        elif char == "\\":
+            i += 2
+            continue
+        elif text.startswith("((", i):
+            arithmetic += 1
+            i += 2
+            continue
+        elif arithmetic and text.startswith("))", i):
+            arithmetic -= 1
+            i += 2
+            continue
+        elif not arithmetic and text.startswith("<<", i) and (i == 0 or text[i - 1] != "<"):
+            match = HEREDOC.match(text, i)
+            if match:
+                heredocs.append((match.group(2) or match.group(3) or match.group(4), match.group(1) == "-", line))
+                i = match.end()
+                continue
+        elif char == "#" and not arithmetic and (i == 0 or text[i - 1] in " \t\n;|&"):
+            end = text.find("\n", i)
+            end = len(text) if end < 0 else end
+            comments.append((line, text[i:end]))
+            i = end
+            continue
+        i += 1
+    if quote:
+        raise Unreadable(f"the {quote} opened on line {opened} never closes, so the rest of the file can't be checked")
+    if heredocs:
+        word, _, start = heredocs[0]
+        raise Unreadable(f"the heredoc opened on line {start} never reaches its {word} terminator, so the rest of the file can't be checked")
+    return comments
+
+
+def toml_comments(text):
+    comments, line, i = [], 1, 0
+    while i < len(text):
+        char = text[i]
+        if text.startswith('"' * 3, i) or text.startswith("'" * 3, i):
+            delimiter = text[i:i + 3]
+            end = text.find(delimiter, i + 3)
+            end = len(text) if end < 0 else end + 3
+            line += text.count("\n", i, end)
+            i = end
+            continue
+        if char in "\"'":
+            end = i + 1
+            while end < len(text) and text[end] not in (char, "\n"):
+                end += 2 if char == '"' and text[end] == "\\" else 1
+            i = end + 1
+            continue
+        if char == "#":
+            end = text.find("\n", i)
+            end = len(text) if end < 0 else end
+            comments.append((line, text[i:end]))
+            i = end
+            continue
+        if char == "\n":
+            line += 1
+        i += 1
+    return comments
+
+
+def comments_in(path, text):
+    kind = language(path, text)
+    found = {"swift": swift_comments, "python": python_comments, "lua": lua_comments, "shell": shell_comments,
+             "toml": toml_comments}.get(kind, lambda source: [])(text)
+    return [(line, body) for line, body in found if not DIRECTIVE.match(body.strip())]
+
+
+def git(*arguments):
+    result = subprocess.run(["git", "-C", ROOT, *arguments], capture_output=True)
+    if result.returncode:
+        fail(f"git {' '.join(arguments)} failed: {result.stderr.decode('utf-8', 'replace').strip()}")
+    return result.stdout.decode("utf-8", "replace")
+
+
+def tracked_files(*pathspecs):
+    listed = git("ls-files", "-z", "--", *pathspecs).split("\0")
+    return [path for path in listed if path and not path.startswith(EXCLUDED) and os.path.isfile(os.path.join(ROOT, path))]
+
+
+def repo_paths(arguments):
+    paths = []
+    for argument in arguments:
+        relative = os.path.relpath(os.path.abspath(argument), ROOT)
+        found = tracked_files(relative) if os.path.isdir(os.path.join(ROOT, relative)) else [relative]
+        if not found:
+            fail(f"no tracked files under {argument}")
+        paths.extend(found)
+    return paths
+
+
+def read(path, staged=False):
+    if staged:
+        return git("show", f":{path}")
+    try:
+        with open(os.path.join(ROOT, path), encoding="utf-8", errors="replace") as handle:
+            return handle.read()
+    except OSError as error:
+        fail(f"can't read {path}: {error}")
+
+
+def scan(paths, staged=False):
+    results = {}
+    for path in paths:
+        text = read(path, staged)
+        if text is None or "\0" in text[:4096]:
+            continue
+        try:
+            found = comments_in(path, text)
+        except Unreadable as error:
+            fail(f"{path}: {error}")
+        if found:
+            lines = text.split("\n")
+            whole = sum(1 + body.count("\n") for line, body in found if lines[line - 1].strip().startswith(body.strip()[:2]))
+            results[path] = {"comments": found, "count": len(found), "comment_only_lines": whole}
+    return results
+
+
+def load_baseline(staged=False):
+    if staged:
+        tracked = git("ls-files", "--", ".comment-baseline.json").strip()
+        text = git("show", ":.comment-baseline.json") if tracked else "{}"
+    else:
+        try:
+            with open(BASELINE) as handle:
+                text = handle.read()
+        except FileNotFoundError:
+            text = "{}"
+    try:
+        baseline = json.loads(text)
+    except ValueError as error:
+        fail(f".comment-baseline.json is invalid: {error}")
+    if not isinstance(baseline, dict) or not all(isinstance(count, int) for count in baseline.values()):
+        fail(".comment-baseline.json must map paths to comment counts")
+    return baseline
+
+
+def main():
+    command = sys.argv[1] if len(sys.argv) > 1 else "check"
+    arguments = sys.argv[2:]
+
+    if command == "list":
+        for path, result in sorted(scan(repo_paths(arguments) if arguments else tracked_files()).items()):
+            for line, body in result["comments"]:
+                print(f"{path}:{line}: {body.splitlines()[0] if body else ''}")
+        return 0
+
+    if command == "count":
+        results = scan(tracked_files())
+        for path, result in sorted(results.items(), key=lambda item: -item[1]["count"]):
+            print(f"{result['count']:5d} comments {result['comment_only_lines']:5d} lines  {path}")
+        print(f"{sum(r['count'] for r in results.values()):5d} comments {sum(r['comment_only_lines'] for r in results.values()):5d} lines  total")
+        return 0
+
+    if command == "update":
+        current = {path: result["count"] for path, result in scan(tracked_files()).items()}
+        baseline = load_baseline()
+        new = current if "--init" in arguments else {path: min(count, baseline.get(path, 0)) for path, count in current.items()}
+        new = {path: count for path, count in sorted(new.items()) if count}
+        with open(BASELINE, "w") as handle:
+            json.dump(new, handle, indent=2)
+            handle.write("\n")
+        print(f"baseline: {sum(new.values())} comments in {len(new)} files")
+        return 0
+
+    if command == "check":
+        staged = "--staged" in arguments
+        if staged:
+            paths = [path for path in git("diff", "--cached", "--name-only", "--diff-filter=ACMRT", "-z").split("\0") if path and not path.startswith(EXCLUDED)]
+        else:
+            paths = tracked_files()
+        baseline = load_baseline(staged)
+        failures = []
+        for path, result in sorted(scan(paths, staged).items()):
+            allowed = baseline.get(path, 0)
+            if result["count"] > allowed:
+                failures.append((path, result, allowed))
+        if not failures:
+            return 0
+        print("New code comments aren't allowed in this repository (see AGENTS.md); record decisions in docs/adr/.", file=sys.stderr)
+        for path, result, allowed in failures:
+            print(f"  {path}: {result['count']} comments, baseline allows {allowed}", file=sys.stderr)
+            for line, body in result["comments"]:
+                print(f"    {line}: {body.splitlines()[0]}", file=sys.stderr)
+        return 1
+
+    print(__doc__, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

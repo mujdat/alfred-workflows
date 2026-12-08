@@ -1,0 +1,66 @@
+name: Bug report
+description: Something in a workflow doesn't work as its README says.
+labels: [bug]
+body:
+  - type: dropdown
+    id: workflow
+    attributes:
+      label: Workflow
+      options:
+        - Appearance
+        - Clipboard
+        - Emoji
+        - Espresso
+        - Finder Path
+        - Keyboard Lock
+        - Processes
+        - Projects
+        - Teleprompter
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Workflow version
+      description: Alfred Preferences → Workflows → the workflow → the [i] button at the top right.
+      placeholder: 1.0.1
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installed from
+      options:
+        - A release (.alfredworkflow file)
+        - A clone of this repo
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: macOS and Alfred versions
+      placeholder: macOS 27.2, Alfred 6.0
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you did, step by step.
+      placeholder: |
+        1. Type the keyword …
+        2. Press ⌘↩ on …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what happened
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Notifications or logs
+      description: Any notification text. If the first use failed to build, open the workflow's folder (Alfred Preferences → Workflows → right-click the workflow → Open in Finder), run `./build.sh` there in Terminal, and paste its output.
+      render: text

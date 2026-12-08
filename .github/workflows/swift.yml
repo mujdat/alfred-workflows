@@ -1,0 +1,33 @@
+name: Swift
+
+on:
+  pull_request:
+    paths:
+      - "alfredkit/**"
+      - "workflows/*/Sources/**"
+      - "workflows/*/tests/**"
+      - "workflows/*/build.sh"
+      - ".github/workflows/swift.yml"
+  push:
+    branches: [main]
+    paths:
+      - "alfredkit/**"
+      - "workflows/*/Sources/**"
+      - "workflows/*/tests/**"
+      - "workflows/*/build.sh"
+      - ".github/workflows/swift.yml"
+
+jobs:
+  helper-tests:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Helper tests
+        run: |
+          for script in workflows/*/build.sh; do
+            grep -q '"test"' "$script" || continue
+            echo "::group::${script%/build.sh}"
+            "$script" test
+            echo "::endgroup::"
+          done

@@ -1,0 +1,267 @@
+{
+  "type": "view",
+  "id": "preview_panel",
+  "layout": "border",
+  "padding": 14,
+  "spacing": 12,
+  "components": [
+    {
+      "type": "view",
+      "layout": "stack",
+      "cornerradius": 12,
+      "cliptobounds": true,
+      "constraints": {
+        "region": "centre"
+      },
+      "components": [
+        {
+          "type": "textarea",
+          "id": "preview_text",
+          "text": "",
+          "editable": false,
+          "selectable": true,
+          "bordertype": "none",
+          "background": "clearColor",
+          "textinsets": 14,
+          "colour": "labelColor"
+        },
+        {
+          "type": "view",
+          "layout": "stack",
+          "padding": 14,
+          "components": [
+            {
+              "type": "imageview",
+              "id": "preview_image",
+              "image": null,
+              "resize": "fit",
+              "cornerradius": 8,
+              "hidden": true
+            }
+          ]
+        },
+        {
+          "type": "view",
+          "id": "preview_color",
+          "hidden": true,
+          "layout": "inline",
+          "direction": "vertical",
+          "spacing": 8,
+          "constraints": {
+            "position": "centre"
+          },
+          "components": [
+            {
+              "type": "view",
+              "id": "swatch",
+              "background": null,
+              "cornerradius": 44,
+              "border": {
+                "width": 3,
+                "colour": "separatorColor"
+              },
+              "constraints": {
+                "size": {
+                  "width": 88,
+                  "height": 88
+                },
+                "position": "centre"
+              },
+              "layout": "stack"
+            },
+            {
+              "type": "label",
+              "id": "swatch_label",
+              "text": "",
+              "textalign": "centre",
+              "font": {
+                "size": "large",
+                "weight": "semibold",
+                "monospaced": true
+              }
+            },
+            {
+              "type": "label",
+              "id": "swatch_values",
+              "text": "",
+              "textalign": "centre",
+              "colour": "secondaryLabelColor",
+              "font": {
+                "size": "small",
+                "monospaced": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "view",
+      "layout": "inline",
+      "direction": "vertical",
+      "spacing": 8,
+      "constraints": {
+        "region": "bottom"
+      },
+      "components": [
+        {
+          "type": "view",
+          "layout": "flex",
+          "rows": 1,
+          "cols": 3,
+          "constraints": {
+            "stretch": "horizontal"
+          },
+          "components": [
+            {
+              "type": "label",
+              "text": "Information",
+              "font": {
+                "size": "small",
+                "weight": "semibold"
+              },
+              "constraints": {
+                "grid": {
+                  "col": 0,
+                  "colweight": 1.0
+                }
+              }
+            },
+            {
+              "type": "imageview",
+              "id": "info_badge_icon",
+              "image": null,
+              "hidden": true,
+              "constraints": {
+                "grid": {
+                  "col": 1
+                },
+                "size": {
+                  "width": 12,
+                  "height": 12
+                },
+                "position": "centre"
+              }
+            },
+            {
+              "type": "label",
+              "id": "info_badge",
+              "text": "",
+              "colour": "labelColor",
+              "font": {
+                "size": "small",
+                "weight": "medium"
+              },
+              "constraints": {
+                "grid": {
+                  "col": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "view",
+          "layout": "form",
+          "spacing": 6,
+          "constraints": {
+            "stretch": "horizontal"
+          },
+          "components": [
+            {
+              "type": "label",
+              "text": "Application",
+              "colour": "secondaryLabelColor",
+              "font": {
+                "size": "small"
+              }
+            },
+            {
+              "type": "view",
+              "layout": "inline",
+              "spacing": 3,
+              "constraints": {
+                "position": "right"
+              },
+              "components": [
+                {
+                  "type": "imageview",
+                  "id": "info_app_icon",
+                  "image": null,
+                  "constraints": {
+                    "size": {
+                      "width": 14,
+                      "height": 14
+                    }
+                  }
+                },
+                {
+                  "type": "label",
+                  "id": "info_app",
+                  "text": "",
+                  "textalign": "right",
+                  "linebreak": "truncatemiddle",
+                  "constraints": {}
+                }
+              ]
+            },
+            {
+              "type": "label",
+              "text": "Content type",
+              "colour": "secondaryLabelColor",
+              "font": {
+                "size": "small"
+              }
+            },
+            {
+              "type": "label",
+              "id": "info_type",
+              "text": "",
+              "textalign": "right",
+              "linebreak": "truncatemiddle",
+              "constraints": {
+                "stretch": "horizontal"
+              }
+            },
+            {
+              "type": "label",
+              "text": "Last copied",
+              "colour": "secondaryLabelColor",
+              "font": {
+                "size": "small"
+              }
+            },
+            {
+              "type": "label",
+              "id": "info_date",
+              "text": "",
+              "textalign": "right",
+              "linebreak": "truncatemiddle",
+              "constraints": {
+                "stretch": "horizontal"
+              }
+            },
+            {
+              "type": "label",
+              "text": "Size",
+              "colour": "secondaryLabelColor",
+              "font": {
+                "size": "small"
+              }
+            },
+            {
+              "type": "label",
+              "id": "info_size",
+              "text": "",
+              "textalign": "right",
+              "linebreak": "truncatemiddle",
+              "constraints": {
+                "stretch": "horizontal"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

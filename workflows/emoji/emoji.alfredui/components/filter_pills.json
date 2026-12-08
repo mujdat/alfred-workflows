@@ -1,0 +1,356 @@
+{
+  "type": "view",
+  "id": "filter_pills",
+  "layout": "inline",
+  "spacing": 6,
+  "constraints": {
+    "position": "left",
+    "insets": {
+      "left": 12,
+      "right": 12,
+      "bottom": 8
+    }
+  },
+  "components": [
+    {
+      "type": "button",
+      "id": "pill_all",
+      "text": "All",
+      "bordershape": "capsule",
+      "bordered": true,
+      "effect": "glass",
+      "font": {
+        "size": 13
+      },
+      "tooltip": "All (⌘0)",
+      "accessibility": {
+        "label": "All"
+      },
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "group",
+              "all"
+            ]
+          }
+        }
+      ],
+      "constraints": {
+        "size": {
+          "width": 50,
+          "height": 24
+        }
+      }
+    },
+    {
+      "type": "button",
+      "id": "pill_smileys",
+      "text": "Smileys",
+      "bordershape": "capsule",
+      "bordered": false,
+      "effect": "default",
+      "font": {
+        "size": 13
+      },
+      "tooltip": "Smileys (⌘1)",
+      "accessibility": {
+        "label": "Smileys"
+      },
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "group",
+              "smileys"
+            ]
+          }
+        }
+      ],
+      "constraints": {
+        "size": {
+          "width": 80,
+          "height": 24
+        }
+      }
+    },
+    {
+      "type": "button",
+      "id": "pill_people",
+      "text": "People",
+      "bordershape": "capsule",
+      "bordered": false,
+      "effect": "default",
+      "font": {
+        "size": 13
+      },
+      "tooltip": "People (⌘2)",
+      "accessibility": {
+        "label": "People"
+      },
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "group",
+              "people"
+            ]
+          }
+        }
+      ],
+      "constraints": {
+        "size": {
+          "width": 72,
+          "height": 24
+        }
+      }
+    },
+    {
+      "type": "button",
+      "id": "pill_animals",
+      "text": "Animals",
+      "bordershape": "capsule",
+      "bordered": false,
+      "effect": "default",
+      "font": {
+        "size": 13
+      },
+      "tooltip": "Animals (⌘3)",
+      "accessibility": {
+        "label": "Animals"
+      },
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "group",
+              "animals"
+            ]
+          }
+        }
+      ],
+      "constraints": {
+        "size": {
+          "width": 80,
+          "height": 24
+        }
+      }
+    },
+    {
+      "type": "button",
+      "id": "pill_food",
+      "text": "Food",
+      "bordershape": "capsule",
+      "bordered": false,
+      "effect": "default",
+      "font": {
+        "size": 13
+      },
+      "tooltip": "Food (⌘4)",
+      "accessibility": {
+        "label": "Food"
+      },
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "group",
+              "food"
+            ]
+          }
+        }
+      ],
+      "constraints": {
+        "size": {
+          "width": 62,
+          "height": 24
+        }
+      }
+    },
+    {
+      "type": "button",
+      "id": "pill_travel",
+      "text": "Travel",
+      "bordershape": "capsule",
+      "bordered": false,
+      "effect": "default",
+      "font": {
+        "size": 13
+      },
+      "tooltip": "Travel (⌘5)",
+      "accessibility": {
+        "label": "Travel"
+      },
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "group",
+              "travel"
+            ]
+          }
+        }
+      ],
+      "constraints": {
+        "size": {
+          "width": 70,
+          "height": 24
+        }
+      }
+    },
+    {
+      "type": "button",
+      "id": "pill_activities",
+      "text": "Activities",
+      "bordershape": "capsule",
+      "bordered": false,
+      "effect": "default",
+      "font": {
+        "size": 13
+      },
+      "tooltip": "Activities (⌘6)",
+      "accessibility": {
+        "label": "Activities"
+      },
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "group",
+              "activities"
+            ]
+          }
+        }
+      ],
+      "constraints": {
+        "size": {
+          "width": 94,
+          "height": 24
+        }
+      }
+    },
+    {
+      "type": "button",
+      "id": "pill_objects",
+      "text": "Objects",
+      "bordershape": "capsule",
+      "bordered": false,
+      "effect": "default",
+      "font": {
+        "size": 13
+      },
+      "tooltip": "Objects (⌘7)",
+      "accessibility": {
+        "label": "Objects"
+      },
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "group",
+              "objects"
+            ]
+          }
+        }
+      ],
+      "constraints": {
+        "size": {
+          "width": 78,
+          "height": 24
+        }
+      }
+    },
+    {
+      "type": "button",
+      "id": "pill_symbols",
+      "text": "Symbols",
+      "bordershape": "capsule",
+      "bordered": false,
+      "effect": "default",
+      "font": {
+        "size": 13
+      },
+      "tooltip": "Symbols (⌘8)",
+      "accessibility": {
+        "label": "Symbols"
+      },
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "group",
+              "symbols"
+            ]
+          }
+        }
+      ],
+      "constraints": {
+        "size": {
+          "width": 82,
+          "height": 24
+        }
+      }
+    },
+    {
+      "type": "button",
+      "id": "pill_flags",
+      "text": "Flags",
+      "bordershape": "capsule",
+      "bordered": false,
+      "effect": "default",
+      "font": {
+        "size": 13
+      },
+      "tooltip": "Flags (⌘9)",
+      "accessibility": {
+        "label": "Flags"
+      },
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": {
+            "type": "script",
+            "src": "bin/emoji",
+            "args": [
+              "group",
+              "flags"
+            ]
+          }
+        }
+      ],
+      "constraints": {
+        "size": {
+          "width": 62,
+          "height": 24
+        }
+      }
+    }
+  ]
+}

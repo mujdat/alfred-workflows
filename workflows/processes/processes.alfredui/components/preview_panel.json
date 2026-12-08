@@ -1,0 +1,953 @@
+{
+  "type": "view",
+  "id": "preview_panel",
+  "layout": "stack",
+  "components": [
+    {
+      "type": "view",
+      "id": "preview_content",
+      "layout": "border",
+      "padding": 16,
+      "spacing": 16,
+      "components": [
+        {
+          "type": "view",
+          "layout": "flex",
+          "rows": 2,
+          "cols": 2,
+          "spacing": 2,
+          "constraints": {
+            "region": "top"
+          },
+          "components": [
+            {
+              "type": "view",
+              "id": "preview_tile",
+              "layout": "stack",
+              "cornerradius": 14,
+              "background": "clearColor",
+              "constraints": {
+                "grid": {
+                  "col": 0,
+                  "row": 0,
+                  "rowspan": 2
+                },
+                "size": {
+                  "width": 64,
+                  "height": 64
+                },
+                "position": "centre"
+              },
+              "components": [
+                {
+                  "type": "imageview",
+                  "id": "preview_appicon",
+                  "image": null,
+                  "resize": "fit",
+                  "hidden": true
+                },
+                {
+                  "type": "imageview",
+                  "id": "preview_icon",
+                  "image": null,
+                  "resize": "fit",
+                  "hidden": true,
+                  "constraints": {
+                    "position": "centre",
+                    "size": {
+                      "width": 32,
+                      "height": 32
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "label",
+              "id": "preview_title",
+              "text": "",
+              "font": {
+                "size": "large",
+                "weight": "semibold"
+              },
+              "linebreak": "truncatetail",
+              "constraints": {
+                "grid": {
+                  "col": 1,
+                  "row": 0,
+                  "colweight": 1.0
+                },
+                "insets": {
+                  "left": 10
+                }
+              }
+            },
+            {
+              "type": "label",
+              "id": "preview_kind",
+              "text": "",
+              "colour": "secondaryLabelColor",
+              "font": {
+                "size": "small"
+              },
+              "constraints": {
+                "grid": {
+                  "col": 1,
+                  "row": 1,
+                  "colweight": 1.0
+                },
+                "insets": {
+                  "left": 10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "view",
+          "layout": "stack",
+          "constraints": {
+            "region": "centre"
+          },
+          "components": [
+            {
+              "type": "view",
+              "layout": "inline",
+              "direction": "vertical",
+              "spacing": 14,
+              "constraints": {
+                "position": "top",
+                "stretch": "horizontal"
+              },
+              "components": [
+                {
+                  "type": "view",
+                  "layout": "flex",
+                  "rows": 1,
+                  "cols": 3,
+                  "spacing": 10,
+                  "constraints": {
+                    "stretch": "horizontal"
+                  },
+                  "components": [
+                    {
+                      "type": "label",
+                      "text": "CPU",
+                      "colour": "secondaryLabelColor",
+                      "font": {
+                        "size": "small"
+                      },
+                      "constraints": {
+                        "grid": {
+                          "col": 0
+                        },
+                        "size": {
+                          "width": 56
+                        }
+                      }
+                    },
+                    {
+                      "type": "view",
+                      "layout": "inline",
+                      "spacing": 2,
+                      "constraints": {
+                        "grid": {
+                          "col": 1
+                        },
+                        "position": "left"
+                      },
+                      "components": [
+                        {
+                          "type": "view",
+                          "id": "cpu_0",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "cpu_1",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "cpu_2",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "cpu_3",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "cpu_4",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "cpu_5",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "cpu_6",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "cpu_7",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "cpu_8",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "cpu_9",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "cpu_10",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "cpu_11",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "cpu_12",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "cpu_13",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "cpu_14",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "cpu_15",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "cpu_16",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "cpu_17",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "cpu_18",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "cpu_19",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "label",
+                      "id": "cpu_value",
+                      "text": "",
+                      "textalign": "right",
+                      "font": {
+                        "size": "small",
+                        "weight": "medium",
+                        "monospaced": true
+                      },
+                      "constraints": {
+                        "grid": {
+                          "col": 2,
+                          "colweight": 1.0
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "view",
+                  "layout": "flex",
+                  "rows": 1,
+                  "cols": 3,
+                  "spacing": 10,
+                  "constraints": {
+                    "stretch": "horizontal"
+                  },
+                  "components": [
+                    {
+                      "type": "label",
+                      "text": "Memory",
+                      "colour": "secondaryLabelColor",
+                      "font": {
+                        "size": "small"
+                      },
+                      "constraints": {
+                        "grid": {
+                          "col": 0
+                        },
+                        "size": {
+                          "width": 56
+                        }
+                      }
+                    },
+                    {
+                      "type": "view",
+                      "layout": "inline",
+                      "spacing": 2,
+                      "constraints": {
+                        "grid": {
+                          "col": 1
+                        },
+                        "position": "left"
+                      },
+                      "components": [
+                        {
+                          "type": "view",
+                          "id": "memory_0",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "memory_1",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "memory_2",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "memory_3",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "memory_4",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "memory_5",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "memory_6",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "memory_7",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "memory_8",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "memory_9",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "memory_10",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "memory_11",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "memory_12",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "memory_13",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "memory_14",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "memory_15",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "memory_16",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "memory_17",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "memory_18",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        },
+                        {
+                          "type": "view",
+                          "id": "memory_19",
+                          "layout": "stack",
+                          "background": "#7F7F7F33",
+                          "cornerradius": 2,
+                          "constraints": {
+                            "size": {
+                              "width": 10,
+                              "height": 10
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "label",
+                      "id": "memory_value",
+                      "text": "",
+                      "textalign": "right",
+                      "font": {
+                        "size": "small",
+                        "weight": "medium",
+                        "monospaced": true
+                      },
+                      "constraints": {
+                        "grid": {
+                          "col": 2,
+                          "colweight": 1.0
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "view",
+                  "layout": "form",
+                  "spacing": 8,
+                  "constraints": {
+                    "stretch": "horizontal"
+                  },
+                  "components": [
+                    {
+                      "type": "label",
+                      "text": "PID",
+                      "colour": "secondaryLabelColor",
+                      "font": {
+                        "size": "small"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "id": "info_pid",
+                      "text": "",
+                      "textalign": "right",
+                      "linebreak": "truncatemiddle",
+                      "constraints": {
+                        "stretch": "horizontal"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "text": "Running for",
+                      "colour": "secondaryLabelColor",
+                      "font": {
+                        "size": "small"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "id": "info_running",
+                      "text": "",
+                      "textalign": "right",
+                      "linebreak": "truncatemiddle",
+                      "constraints": {
+                        "stretch": "horizontal"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "text": "Version",
+                      "colour": "secondaryLabelColor",
+                      "font": {
+                        "size": "small"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "id": "info_version",
+                      "text": "",
+                      "textalign": "right",
+                      "linebreak": "truncatemiddle",
+                      "constraints": {
+                        "stretch": "horizontal"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "text": "Command",
+                      "colour": "secondaryLabelColor",
+                      "font": {
+                        "size": "small"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "id": "info_command",
+                      "text": "",
+                      "textalign": "right",
+                      "linebreak": "truncatemiddle",
+                      "constraints": {
+                        "stretch": "horizontal"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "text": "Path",
+                      "colour": "secondaryLabelColor",
+                      "font": {
+                        "size": "small"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "id": "info_path",
+                      "text": "",
+                      "textalign": "right",
+                      "linebreak": "truncatemiddle",
+                      "constraints": {
+                        "stretch": "horizontal"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "text": "Folder",
+                      "colour": "secondaryLabelColor",
+                      "font": {
+                        "size": "small"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "id": "info_folder",
+                      "text": "",
+                      "textalign": "right",
+                      "linebreak": "truncatemiddle",
+                      "constraints": {
+                        "stretch": "horizontal"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "text": "Branch",
+                      "colour": "secondaryLabelColor",
+                      "font": {
+                        "size": "small"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "id": "info_branch",
+                      "text": "",
+                      "textalign": "right",
+                      "linebreak": "truncatemiddle",
+                      "constraints": {
+                        "stretch": "horizontal"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "text": "Ports",
+                      "colour": "secondaryLabelColor",
+                      "font": {
+                        "size": "small"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "id": "info_ports",
+                      "text": "",
+                      "textalign": "right",
+                      "linebreak": "truncatemiddle",
+                      "constraints": {
+                        "stretch": "horizontal"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "text": "Parent",
+                      "colour": "secondaryLabelColor",
+                      "font": {
+                        "size": "small"
+                      }
+                    },
+                    {
+                      "type": "label",
+                      "id": "info_parent",
+                      "text": "",
+                      "textalign": "right",
+                      "linebreak": "truncatemiddle",
+                      "constraints": {
+                        "stretch": "horizontal"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "hidden": true
+    },
+    {
+      "type": "label",
+      "id": "preview_empty",
+      "text": "Nothing selected",
+      "textalign": "centre",
+      "colour": "secondaryLabelColor",
+      "font": {
+        "size": "large",
+        "weight": "medium"
+      },
+      "constraints": {
+        "position": "centre"
+      }
+    }
+  ]
+}

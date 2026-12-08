@@ -1,0 +1,338 @@
+{
+  "type": "view",
+  "id": "tone_dots",
+  "layout": "inline",
+  "spacing": 2,
+  "constraints": {
+    "grid": {
+      "col": 2
+    },
+    "position": "centre"
+  },
+  "components": [
+    {
+      "type": "view",
+      "id": "ring_none",
+      "layout": "stack",
+      "cornerradius": 14,
+      "border": {
+        "width": 2,
+        "colour": "alfredSelectedResultBackgroundColor"
+      },
+      "constraints": {
+        "size": {
+          "width": 28,
+          "height": 28
+        }
+      },
+      "components": [
+        {
+          "type": "button",
+          "id": "tone_none",
+          "text": "",
+          "image": {
+            "type": "symbol",
+            "src": "circle.fill"
+          },
+          "contenttintcolour": "#FFC83D",
+          "bordershape": "circle",
+          "bordered": false,
+          "tooltip": "Default skin tone",
+          "accessibility": {
+            "label": "Default skin tone"
+          },
+          "constraints": {
+            "size": {
+              "width": 22,
+              "height": 22
+            },
+            "position": "centre"
+          },
+          "events": [
+            {
+              "triggers": "actioned",
+              "action": {
+                "type": "script",
+                "src": "bin/emoji",
+                "args": [
+                  "default-tone",
+                  "none"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "view",
+      "id": "ring_light",
+      "layout": "stack",
+      "cornerradius": 14,
+      "border": {
+        "width": 0,
+        "colour": "alfredSelectedResultBackgroundColor"
+      },
+      "constraints": {
+        "size": {
+          "width": 28,
+          "height": 28
+        }
+      },
+      "components": [
+        {
+          "type": "button",
+          "id": "tone_light",
+          "text": "",
+          "image": {
+            "type": "symbol",
+            "src": "circle.fill"
+          },
+          "contenttintcolour": "#F7DECE",
+          "bordershape": "circle",
+          "bordered": false,
+          "tooltip": "Light skin tone",
+          "accessibility": {
+            "label": "Light skin tone"
+          },
+          "constraints": {
+            "size": {
+              "width": 22,
+              "height": 22
+            },
+            "position": "centre"
+          },
+          "events": [
+            {
+              "triggers": "actioned",
+              "action": {
+                "type": "script",
+                "src": "bin/emoji",
+                "args": [
+                  "default-tone",
+                  "light"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "view",
+      "id": "ring_mediumLight",
+      "layout": "stack",
+      "cornerradius": 14,
+      "border": {
+        "width": 0,
+        "colour": "alfredSelectedResultBackgroundColor"
+      },
+      "constraints": {
+        "size": {
+          "width": 28,
+          "height": 28
+        }
+      },
+      "components": [
+        {
+          "type": "button",
+          "id": "tone_mediumLight",
+          "text": "",
+          "image": {
+            "type": "symbol",
+            "src": "circle.fill"
+          },
+          "contenttintcolour": "#F3D2A2",
+          "bordershape": "circle",
+          "bordered": false,
+          "tooltip": "Medium-Light skin tone",
+          "accessibility": {
+            "label": "Medium-Light skin tone"
+          },
+          "constraints": {
+            "size": {
+              "width": 22,
+              "height": 22
+            },
+            "position": "centre"
+          },
+          "events": [
+            {
+              "triggers": "actioned",
+              "action": {
+                "type": "script",
+                "src": "bin/emoji",
+                "args": [
+                  "default-tone",
+                  "mediumLight"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "view",
+      "id": "ring_medium",
+      "layout": "stack",
+      "cornerradius": 14,
+      "border": {
+        "width": 0,
+        "colour": "alfredSelectedResultBackgroundColor"
+      },
+      "constraints": {
+        "size": {
+          "width": 28,
+          "height": 28
+        }
+      },
+      "components": [
+        {
+          "type": "button",
+          "id": "tone_medium",
+          "text": "",
+          "image": {
+            "type": "symbol",
+            "src": "circle.fill"
+          },
+          "contenttintcolour": "#D5AB88",
+          "bordershape": "circle",
+          "bordered": false,
+          "tooltip": "Medium skin tone",
+          "accessibility": {
+            "label": "Medium skin tone"
+          },
+          "constraints": {
+            "size": {
+              "width": 22,
+              "height": 22
+            },
+            "position": "centre"
+          },
+          "events": [
+            {
+              "triggers": "actioned",
+              "action": {
+                "type": "script",
+                "src": "bin/emoji",
+                "args": [
+                  "default-tone",
+                  "medium"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "view",
+      "id": "ring_mediumDark",
+      "layout": "stack",
+      "cornerradius": 14,
+      "border": {
+        "width": 0,
+        "colour": "alfredSelectedResultBackgroundColor"
+      },
+      "constraints": {
+        "size": {
+          "width": 28,
+          "height": 28
+        }
+      },
+      "components": [
+        {
+          "type": "button",
+          "id": "tone_mediumDark",
+          "text": "",
+          "image": {
+            "type": "symbol",
+            "src": "circle.fill"
+          },
+          "contenttintcolour": "#AF7E57",
+          "bordershape": "circle",
+          "bordered": false,
+          "tooltip": "Medium-Dark skin tone",
+          "accessibility": {
+            "label": "Medium-Dark skin tone"
+          },
+          "constraints": {
+            "size": {
+              "width": 22,
+              "height": 22
+            },
+            "position": "centre"
+          },
+          "events": [
+            {
+              "triggers": "actioned",
+              "action": {
+                "type": "script",
+                "src": "bin/emoji",
+                "args": [
+                  "default-tone",
+                  "mediumDark"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "view",
+      "id": "ring_dark",
+      "layout": "stack",
+      "cornerradius": 14,
+      "border": {
+        "width": 0,
+        "colour": "alfredSelectedResultBackgroundColor"
+      },
+      "constraints": {
+        "size": {
+          "width": 28,
+          "height": 28
+        }
+      },
+      "components": [
+        {
+          "type": "button",
+          "id": "tone_dark",
+          "text": "",
+          "image": {
+            "type": "symbol",
+            "src": "circle.fill"
+          },
+          "contenttintcolour": "#7C533E",
+          "bordershape": "circle",
+          "bordered": false,
+          "tooltip": "Dark skin tone",
+          "accessibility": {
+            "label": "Dark skin tone"
+          },
+          "constraints": {
+            "size": {
+              "width": 22,
+              "height": 22
+            },
+            "position": "centre"
+          },
+          "events": [
+            {
+              "triggers": "actioned",
+              "action": {
+                "type": "script",
+                "src": "bin/emoji",
+                "args": [
+                  "default-tone",
+                  "dark"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

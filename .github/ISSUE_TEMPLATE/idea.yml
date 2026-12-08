@@ -1,0 +1,22 @@
+name: Idea
+description: A change to a workflow, or a new one.
+labels: [enhancement]
+body:
+  - type: input
+    id: workflow
+    attributes:
+      label: Workflow
+      description: Which workflow, or "new" for a new one.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you're trying to do
+      description: The situation and what gets in the way, before any solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help

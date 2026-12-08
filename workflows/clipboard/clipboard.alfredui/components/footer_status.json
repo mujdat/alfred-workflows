@@ -1,0 +1,19 @@
+{
+  "type": "label",
+  "text": "",
+  "colour": "secondaryLabelColor",
+  "font": {
+    "size": "small",
+    "weight": "medium"
+  },
+  "constraints": {
+    "grid": {
+      "col": 0,
+      "colweight": 1.0
+    },
+    "insets": {
+      "left": 6
+    }
+  },
+  "id": "footer_status"
+}

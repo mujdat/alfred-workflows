@@ -1,0 +1,78 @@
+{
+  "type": "dataview",
+  "id": "grid",
+  "cols": 12,
+  "spacing": 2,
+  "accessibility": {
+    "label": "Emoji"
+  },
+  "cell": {
+    "height": 52,
+    "root": {
+      "type": "view",
+      "id": "cell",
+      "layout": "stack",
+      "cornerradius": 8,
+      "components": [
+        {
+          "type": "label",
+          "id": "emoji",
+          "text": "",
+          "textalign": "centre",
+          "font": {
+            "size": 30
+          },
+          "constraints": {
+            "position": "centre"
+          }
+        }
+      ],
+      "border": {
+        "width": 0,
+        "colour": "clearColor"
+      }
+    },
+    "init": {
+      "cell.border": {
+        "width": 0,
+        "colour": "clearColor"
+      }
+    },
+    "selected": {
+      "cell.border": {
+        "width": 3,
+        "colour": "alfredSelectedResultBackgroundColor"
+      }
+    }
+  },
+  "data": {
+    "type": "basic",
+    "src": []
+  },
+  "events": [
+    {
+      "triggers": "changed",
+      "action": {
+        "type": "script",
+        "src": "bin/emoji",
+        "args": [
+          "select",
+          "{value:grid.selected.uid}"
+        ],
+        "async": false
+      }
+    },
+    {
+      "triggers": "doubleclicked",
+      "action": {
+        "type": "script",
+        "src": "bin/emoji",
+        "args": [
+          "use",
+          "{value:grid.selected.uid}",
+          "copy"
+        ]
+      }
+    }
+  ]
+}
