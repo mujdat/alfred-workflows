@@ -124,7 +124,7 @@
           "id": "edit",
           "image": {
             "type": "symbol",
-            "src": "pencil"
+            "src": "circle.fill"
           },
           "hidden": true,
           "accessibility": {
@@ -137,8 +137,8 @@
               "rowspan": 2
             },
             "size": {
-              "width": 11,
-              "height": 11
+              "width": 7,
+              "height": 7
             },
             "position": "centre"
           }
@@ -151,7 +151,7 @@
       "subtitle.colour": "secondaryLabelColor",
       "subtitle.opacity": 1.0,
       "pin.contenttintcolour": "secondaryLabelColor",
-      "edit.contenttintcolour": "secondaryLabelColor"
+      "edit.contenttintcolour": "controlAccentColor"
     },
     "selected": {
       "cell.background": "alfredSelectedResultBackgroundColor",
