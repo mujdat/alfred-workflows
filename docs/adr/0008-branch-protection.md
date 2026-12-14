@@ -7,7 +7,6 @@ Scope: `.github/rulesets/` and the repo's merge settings on GitHub. Code paths b
 - Status: accepted
 - Date: 2026-12-04
 - Code: `.github/rulesets/main.json`, `.github/rulesets/all-branches.json`, `.github/workflows/checks.yml`
-- Issues: #3 Apply the branch rulesets when the repo goes public
 
 ### Context
 
@@ -22,10 +21,10 @@ Scope: `.github/rulesets/` and the repo's merge settings on GitHub. Code paths b
 - `all-branches.json` blocks force pushes on every branch.
 - Both rulesets exempt the Repository admin role with `bypass_mode: always`, so the owner can still push or force-push directly; GitHub records each bypass.
 - The repo allows squash merges only, uses the pull request's title and description as the commit message, and deletes a branch once it's merged.
-- The JSON files are the source of the rulesets; issue #3 holds the one-time commands that apply them once the repo is public.
+- The JSON files are the source of the rulesets on GitHub.
 
 ### Consequences
 
-- Until issue #3 is done, nothing on GitHub enforces these rules; while the repo is private, only the owner can push anyway.
+- The rulesets need the repo to stay public, or a GitHub Pro plan; made private on a free plan, nothing enforces them.
 - Changing a rule means changing its JSON file and updating the ruleset on GitHub (`gh api -X PUT repos/mujdat/alfred-workflows/rulesets/<id> --input <file>`), or the two drift apart.
 - A new required check needs its job name in `main.json`; a check that doesn't run on every pull request must not be required.
