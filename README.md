@@ -57,4 +57,4 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Emoji bundles Unicode's emoji list and CLDR annotations in `workflows/emoji/data/`, which are under the [Unicode License v3](workflows/emoji/data/LICENSE).
