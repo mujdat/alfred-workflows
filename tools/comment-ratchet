@@ -6,16 +6,18 @@
   comment-ratchet check [--staged] fail if a file has more comments than .comment-baseline.json allows
   comment-ratchet update [--init]  lower the baseline to today's counts (--init: take them as they are)
 
-Tool directives (shebangs, shellcheck/swiftlint/luacheck, modelines) don't count. Files under EXCLUDED
+Scripts inside a workflow's info.plist count as shell. Tool directives (shebangs, shellcheck/swiftlint/luacheck, modelines) don't count. Files under EXCLUDED
 aren't checked; add vendored third-party files there.
 """
 import io
 import json
 import os
+import plistlib
 import re
 import subprocess
 import sys
 import tokenize
+from xml.sax.saxutils import escape
 
 
 
@@ -35,11 +37,14 @@ ROOT = find_root()
 BASELINE = os.path.join(ROOT, ".comment-baseline.json")
 DIRECTIVE = re.compile(r"^(#!|#\s*shellcheck\b|//\s*swiftlint:|--\s*luacheck:|(#|--|//)\s*vim?:|#\s*-\*-)")
 EXCLUDED = ()
+ALFRED_SHELL_TYPES = {0, 5, 11}
 SHELL_NAMES = {".sh", ".zsh", ".bash", ".zshrc", ".zshenv", ".zprofile", ".bashrc"}
 
 
 def language(path, text):
     name = os.path.basename(path)
+    if name == "info.plist":
+        return "alfred"
     extension = os.path.splitext(name)[1] or (name if name.startswith(".") else "")
     if extension == ".swift":
         return "swift"
@@ -274,10 +279,27 @@ def toml_comments(text):
     return comments
 
 
+def alfred_comments(text):
+    try:
+        workflow = plistlib.loads(text.encode("utf-8"))
+    except Exception:
+        return []
+
+    comments, lines = [], text.split("\n")
+    for item in workflow.get("objects", []) if isinstance(workflow, dict) else []:
+        config = item.get("config", {}) if isinstance(item, dict) else {}
+        if config.get("type") not in ALFRED_SHELL_TYPES or not isinstance(config.get("script"), str):
+            continue
+        for _, body in shell_comments(config["script"]):
+            line = next((number for number, row in enumerate(lines, 1) if escape(body) in row), 1)
+            comments.append((line, body))
+    return comments
+
+
 def comments_in(path, text):
     kind = language(path, text)
     found = {"swift": swift_comments, "python": python_comments, "lua": lua_comments, "shell": shell_comments,
-             "toml": toml_comments}.get(kind, lambda source: [])(text)
+             "toml": toml_comments, "alfred": alfred_comments}.get(kind, lambda source: [])(text)
     return [(line, body) for line, body in found if not DIRECTIVE.match(body.strip())]
 
 

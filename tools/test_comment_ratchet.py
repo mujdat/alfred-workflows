@@ -2,6 +2,7 @@ import importlib.machinery
 import importlib.util
 import json
 import os
+import plistlib
 import shutil
 import stat
 import subprocess
@@ -59,6 +60,24 @@ class Detection(unittest.TestCase):
     def test_refuses_a_shell_file_that_ends_inside_a_heredoc(self):
         with self.assertRaises(ratchet.Unreadable):
             ratchet.comments_in("a.sh", "cat <<EOF\nbody\n")
+
+    def test_finds_comments_in_an_alfred_script(self):
+        text = plistlib.dumps({"objects": [{"config": {"type": 11, "script": "# why\necho a && b # real\n"}}]}).decode()
+
+        found = ratchet.comments_in("workflows/x/info.plist", text)
+
+        self.assertEqual([body for _, body in found], ["# why", "# real"])
+        self.assertEqual([text.split("\n")[line - 1].strip() for line, _ in found], ["<string># why", "echo a &amp;&amp; b # real"])
+
+    def test_ignores_scripts_alfred_runs_with_a_language_other_than_a_shell(self):
+        text = plistlib.dumps({"objects": [{"config": {"type": 7, "script": "// JavaScript\n"}}]}).decode()
+
+        self.assertEqual(ratchet.comments_in("workflows/x/info.plist", text), [])
+
+    def test_ignores_other_plists(self):
+        text = plistlib.dumps({"objects": [{"config": {"type": 11, "script": "# why\n"}}]}).decode()
+
+        self.assertEqual(ratchet.comments_in("workflows/x/Sources/Info.plist", text), [])
 
     def test_cases(self):
         for name, path, text, expected in self.CASES:

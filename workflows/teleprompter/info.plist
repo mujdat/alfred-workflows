@@ -183,8 +183,7 @@
 				<key>escaping</key>
 				<integer>102</integer>
 				<key>script</key>
-				<string># Runs after the Alfred UI has closed, so paste reaches the app that was frontmost before.
-./teleprompter.alfredui/bin/teleprompter finish "${tp_action:-}" "${1:-}"</string>
+				<string>./teleprompter.alfredui/bin/teleprompter finish "${tp_action:-}" "${1:-}"</string>
 				<key>scriptargtype</key>
 				<integer>1</integer>
 				<key>scriptfile</key>
@@ -372,7 +371,7 @@ fi</string>
 		</dict>
 	</array>
 	<key>readme</key>
-	<string>A prompt library whose prompts are Markdown files with fill-in variables: pick one, fill in the blanks, and it's copied or pasted into the frontmost app. Details: README.md in this workflow's folder.</string>
+	<string>A prompt library whose prompts are Markdown files with fill-in variables: pick one, fill in the blanks, and paste it into the frontmost app or copy it. Details: README.md in this workflow's folder.</string>
 	<key>uidata</key>
 	<dict>
 		<key>0B6833F4-C839-4DE9-990B-E347C5001144</key>
@@ -521,7 +520,7 @@ fi</string>
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>1.0.1</string>
+	<string>1.0.2</string>
 	<key>webaddress</key>
 	<string>https://mujdat.dev</string>
 </dict>

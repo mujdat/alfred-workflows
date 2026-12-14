@@ -186,6 +186,14 @@ struct Session: Codable {
     var query = ""
     var selected = ""
 
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        query = try container.decodeIfPresent(String.self, forKey: .query) ?? ""
+        selected = try container.decodeIfPresent(String.self, forKey: .selected) ?? ""
+    }
+
     static func load() -> Session {
         guard let data = try? Data(contentsOf: Paths.session),
               let stored = try? JSONDecoder().decode(Session.self, from: data)

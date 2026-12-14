@@ -211,6 +211,9 @@ let depthChoice = [Variable(name: "depth", type: .choice, options: ["quick", "th
 expect(fillValues(depthChoice, arguments: ["depth", #"{"value":"thorough, with tests","text":"thorough, with tests"}"#]), ["depth": "thorough, with tests"], "reads a choice's value from the picker")
 expect(fillValues([Variable(name: "a")], arguments: ["a", #"{"value":"x"}"#]), ["a": #"{"value":"x"}"#], "keeps JSON typed into a text field as it is")
 expect(fillValues([Variable(name: "a", type: .multiline)], arguments: ["a", " \n{\u{2060}query}\nline 2 \n"]), ["a": "{query}\nline 2"], "unescapes and trims a value but keeps its inner line breaks")
+expect(fillValues([Variable(name: "a")], arguments: ["a", "  "]), [:], "leaves a field left empty unfilled, so its {name} stays visible")
+expect(fill("Hi {name}", values: fillValues([Variable(name: "name")], arguments: ["name", ""])), "Hi {name}", "keeps {name} in the result when its field is empty")
+expect((try? JSONDecoder().decode(Session.self, from: Data(#"{"query":"review"}"#.utf8)))?.query, "review", "keeps the stored query when the session file lacks a field")
 
 let querySheet = String(decoding: try! JSONSerialization.data(withJSONObject: variablesSheet(Prompt(id: "q", title: "Q", body: "{query}"), variables: [Variable(name: "query")])), as: UTF8.self)
 expect(querySheet.contains("{query}"), false, "escapes a variable named like an Alfred placeholder in the Variables sheet")

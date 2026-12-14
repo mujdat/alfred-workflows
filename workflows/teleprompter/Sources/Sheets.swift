@@ -89,8 +89,12 @@ func fillValues(_ variables: [Variable], arguments: [String]) -> [String: String
             continue
         }
 
-        let value = variable.showsPicker ? pickerValue(raw) : raw
-        values[name] = unescapePlaceholders(value).trimmingCharacters(in: .whitespacesAndNewlines)
+        let picked = variable.showsPicker ? pickerValue(raw) : raw
+        let value = unescapePlaceholders(picked).trimmingCharacters(in: .whitespacesAndNewlines)
+
+        if !value.isEmpty {
+            values[name] = value
+        }
     }
 
     return values
