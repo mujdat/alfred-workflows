@@ -23,7 +23,7 @@ Click the cup for a menu: the status with the time left, Turn Off, Keep Awake In
 
 ### Lid closed
 
-Normally, closing a MacBook's lid sleeps it even while Espresso is on. Lid mode, the checkmark next to **Keep Awake with Lid Closed** in the menu, keeps it awake with the lid closed too whenever Espresso is on. The checkmark is a choice that stays: turning Espresso off, by hotkey, keyword, timer or battery cutoff, keeps it, also across restarts. ⌘↩ checks it and turns Espresso on. It needs a one-time setup per machine (see Install and update); until then, its menu item is disabled and ⌘↩ says so. Machines without a lid don't show it.
+Normally, closing a MacBook's lid sleeps it even while Espresso is on. Lid mode (**Keep Awake with Lid Closed** in the menu, or ⌘↩) keeps it awake with the lid closed too whenever Espresso is on. Lid mode stays set when Espresso turns off, also across restarts. It needs a one-time setup per machine (see Install and update); until then, its menu item is disabled and ⌘↩ says so. Machines without a lid don't show the menu item.
 
 A closed laptop that stays awake gets warm in a bag; turn lid mode off before you pack it.
 
@@ -46,19 +46,17 @@ The first use builds the helper: a notification says so, and the keyword answers
 
 ```zsh
 ./build.sh           # build Espresso.app
-./build.sh install   # build Espresso.app and install or restart its LaunchAgent
-./build.sh ensure    # install only when a source or build.sh changed
+./build.sh install   # build Espresso.app and install or restart its LaunchAgent, which turns Espresso off
+./build.sh ensure    # build and install when the app or LaunchAgent is missing or out of date
 ./build.sh test      # run the tests
 ./build.sh sudoers   # once per machine, for lid mode; asks for your password
 ```
 
 `sudoers` installs `/etc/sudoers.d/espresso`, which lets your user run exactly `pmset -a disablesleep 0` and `pmset -a disablesleep 1` without a password, then restarts the helper so lid mode is available at once. Nothing runs it automatically.
 
-Installing restarts the helper, which turns Espresso off.
-
 ## How it works
 
-`Espresso agent`, packaged as `bin/Espresso.app` so its notifications come from Espresso, runs from a LaunchAgent at login and stays running: it holds the menu bar cup, a power assertion while Espresso is on and, in lid mode, `pmset disablesleep`. The keyword's Script Filter runs `Espresso filter`, which reads the agent's state, and ↩ runs `Espresso send`, which passes the command to the agent. Espresso always starts off: after a login, a restart or a crash of the helper, lid mode is reset before anything else.
+`Espresso agent`, packaged as `bin/Espresso.app`, runs from a LaunchAgent at login and stays running: it holds the menu bar cup, a power assertion while Espresso is on and, in lid mode, `pmset disablesleep`. The keyword's Script Filter runs `Espresso filter`, which reads the agent's state, and ↩ runs `Espresso send`, which passes the command to the agent. Espresso always starts off: after a login, a restart or a crash of the helper, the agent sets `disablesleep` back to `0` before anything else; the lid mode choice stays.
 
 - `Sources/State.swift`: commands and what each does to the state.
 - `Sources/Duration.swift`: reads and formats times.
@@ -86,7 +84,7 @@ Why it works this way: [ADR 0007](../../docs/adr/0007-espresso.md), [ADR 0005](.
 - **"Espresso isn't running":** the LaunchAgent isn't installed or loaded. Run `./build.sh install` in this folder.
 - **"Lid mode needs setup":** the sudoers rule is missing on this machine. Run `./build.sh sudoers` in this folder.
 - **The machine still sleeps with the lid closed:** lid mode is off; check the menu. Without it, closing the lid always sleeps the machine.
-- **Espresso turned off by itself:** the time ran out, the battery fell below the cutoff, or a build restarted the helper.
+- **Espresso turned off by itself:** the time ran out, the battery fell below the cutoff, or a build or `./build.sh sudoers` restarted the helper.
 - **The machine never sleeps although Espresso is off:** run `pmset -g | grep SleepDisabled` in a terminal. If it shows `1`, run `sudo pmset -a disablesleep 0`, then `./build.sh install` in this folder.
 
 ## Maintenance

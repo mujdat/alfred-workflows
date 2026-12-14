@@ -13,12 +13,12 @@ Scope: the whole repo: the Alfred 6 workflows in `workflows/`, the shared Swift 
 
 ## Repo mechanics
 
-- Each workflow lives in `workflows/<name>/`, named after the workflow in lowercase with hyphens. Alfred loads it from a `user.workflow.<UUID>` folder in its workflows folder; for development that folder is a symlink into the clone (see `CONTRIBUTING.md`). A new workflow gets its own folder here and a fresh `uuidgen` for its link.
+- Each workflow lives in `workflows/<name>/`, named after the workflow in lowercase with hyphens. Alfred loads it from a `user.workflow.<UUID>` folder in its workflows folder; for development that folder is a symlink into the clone (see [`README.md`](README.md#from-a-clone)). A new workflow gets its own folder here and a fresh `uuidgen` for its link.
 - Alfred reads and rewrites `info.plist` while running, including hotkey assignments. Change single keys with `plutil -replace <key> …`, check with `plutil -lint`, and review Alfred's own edits before committing them.
 - `prefs.plist` holds a user's Workflow Configuration values and is gitignored; defaults live in `info.plist`.
 - Releases are per workflow: a tag `<folder>/v<version>` makes `.github/workflows/release.yml` run `tools/package-workflow`, which packs the workflow's tracked files without `tests/`, with a copy of `alfredkit/` when `build.sh` uses it. The tag's version must equal `version` in `info.plist`: bump it in the pull request you'll release ([ADR 0009](docs/adr/0009-releases.md)). Keep everything a workflow needs at runtime inside its folder or in `alfredkit/`.
-- Every workflow's `info.plist` carries `createdby` "Müjdat Korkmaz", `webaddress` `https://mujdat.dev`, `bundleid` `dev.mujdat.<folder>` (the folder is the `name` in kebab case, a short explanatory name such as Clipboard or Projects), a `category` of Tools, Internet or Productivity, and a `readme` that is the README's first sentence (plus its constraint sentence, if any) followed by `Details: README.md in this workflow's folder.` `tools/check-workflows` enforces it in CI ([ADR 0010](docs/adr/0010-workflow-metadata.md)). A new workflow also goes into the workflow list of `.github/ISSUE_TEMPLATE/bug.yml`; the check enforces that too.
-- `alfredkit/*.swift` is Swift shared by every helper: placeholder escaping, Tailwind palette and `isDarkMode`, sheets, notices, `emit`, `applyUpdate`, screen baking with `bakeComponents`/`writeBakedScreen`, `lockSession`, and the Workflow Configuration lookup `userConfigurationValue`/`userConfigurationFlag`. File names must stay unique across a helper's sources (swiftc rejects duplicates).
+- Every `info.plist` must pass `tools/check-workflows`: author, website, bundle ID `dev.mujdat.<folder>` (the folder is the `name` in kebab case, a short explanatory name such as Clipboard or Projects), default category, description, `readme` ending, version, and the workflow's name in `.github/ISSUE_TEMPLATE/bug.yml` ([ADR 0010](docs/adr/0010-workflow-metadata.md)). The `readme` starts with the README's first sentence, plus its constraint sentence if any; the check doesn't verify that part.
+- `alfredkit/*.swift` is Swift shared by every helper except Keyboard Lock's: placeholder escaping, Tailwind palette and `isDarkMode`, sheets, notices, `emit`, `applyUpdate`, screen baking with `bakeComponents`/`writeBakedScreen`, `lockSession`, and the Workflow Configuration lookup `userConfigurationValue`/`userConfigurationFlag`. File names must stay unique across a helper's sources (swiftc rejects duplicates).
 - `main` changes only through squash-merged pull requests with the `Checks` job passing; only the owner may push or force-push directly. The rules live in `.github/rulesets/` ([ADR 0008](docs/adr/0008-branch-protection.md)); edit them there and update GitHub to match.
 - Every `uses:` in `.github/workflows/` names a full commit SHA, with no version comment; Dependabot moves the SHAs ([ADR 0011](docs/adr/0011-github-security.md)).
 - Builds run unattended (`ensure` after a pull, `ready` on first use), so build steps that depend on runtime state (Alfred's DB, permissions) must not be fatal.
@@ -31,7 +31,7 @@ Scope: the whole repo: the Alfred 6 workflows in `workflows/`, the shared Swift 
 |---|---|
 | One action, no UI | Keyword/Hotkey → Run Script (Finder Path, Appearance) |
 | One action that keeps running with a small window | Keyword/Hotkey → Run Script that starts a detached Swift helper `bin/<workflow>` (gitignored) showing an AppKit panel; errors go to a Post Notification (Keyboard Lock) |
-| State that lives in the menu bar | LaunchAgent running a Swift helper packaged as `bin/<Name>.app` (gitignored, for its own notifications) with an `NSStatusItem`; a Script Filter and Run Script send it commands as distributed notifications (Espresso) |
+| State that lives in the menu bar | LaunchAgent running a Swift helper packaged as `bin/<Name>.app` (gitignored, for its own notifications) with an `NSStatusItem`; a Script Filter reads its state file and a Run Script sends it commands as distributed notifications (Espresso) |
 | Pick from a list | Script Filter returning JSON items (Projects) |
 | Rich window: list and preview, sheets, shortcuts | Alfred UI Toolkit (`.alfredui` package) and a compiled Swift helper `<workflow>.alfredui/bin/<workflow>`, gitignored (Clipboard, Emoji, Processes, Teleprompter) |
 
@@ -46,14 +46,14 @@ The Toolkit's reference is [Alfred's UI docs](https://www.alfredapp.com/help/alf
 
 **Components** seen working: `view` (layouts `border` with regions top/left/centre/right/bottom, `flex` with rows/cols and `grid` constraints plus `colweight`, `inline` horizontal/vertical, `stack`, `form` for label/value pairs), `label`, `textfield`, `textarea`, `button` (`bordershape: capsule`, `effect: glass`), `imageview` (image `{type: symbol|file|fileicon, src}`), `dataview` (lists and grids), `picker` (`items: [{text, value}]`, `selected`), `markdownarea` (renders Markdown; see Gotchas). Alfred's docs also cover `checkbox`, `file`, `passwordfield`, `progress` and `webkitview`, which no workflow here uses yet.
 
-**Events:** `launched`, `preload`, `actioned`, `changed`, `typingstopped`, `mousedown`, `mouseup`, `clicked`, `doubleclicked`.
+**Events:** `launched`, `preload`, `actioned`, `changed`, `typingstopped`, `mousedown`, `mouseup`, `clicked`, `doubleclicked`, `quit` (the window closes; Processes uses it).
 
 **Shortcuts** on a view: `{"shortcut": "⌘K", "action": …}`; sheets have their own.
 
 **Actions:**
 
 - `{"type": "script", "src": "bin/helper", "args": [...], "async": bool}`: runs relative to the package; prints JSON.
-- `{"type": "json", "src": {...}}` with keys `update` (`{"ids": {id: props}, "relayout": true}`), `sheet` (`{id, root, closeonescape}` to open, `{"close": id}` to close; both in one object replace one sheet with another), `finish` (`{"variables": {...}, "args": "..."}` closes the UI and continues the workflow), `functions` (`{"ids": {list: "selectnext"}}`).
+- `{"type": "json", "src": {...}}` with keys `update` (`{"ids": {id: props}, "relayout": true}`), `sheet` (`{id, root, closeonescape}` to open, `{"close": id}` to close; both in one object replace one sheet with another), `finish` (`{"variables": {...}, "args": "..."}` closes the UI and continues the workflow), `functions` (`{"ids": {list: "selectnext"}}`, or an array of names such as `["selectnone", "scrolltop"]`).
 - `{"type": "function", "src": id, "args": "selectnext"}`.
 
 **Pulse:** a top-level `pulse` in `ui.json` (`src`, `args`, `interval` in seconds, `intervalmode` `delay` or `regular`, `now: true` for one run at once) runs a script periodically while the window is open; its JSON output applies like an action, and a `pulse` key in any response reconfigures it (`interval: 0` stops it). Use it for live data ([docs](https://www.alfredapp.com/help/alfredui/pulse/)).
@@ -76,7 +76,7 @@ The Toolkit's reference is [Alfred's UI docs](https://www.alfredapp.com/help/alf
 - While the Toolkit window is open, a ⌘V posted by the helper never reaches the target app. Paste = `finish` → Run Script fills the pasteboard → Conditional `{var:<prefix>_action} =~ ^paste` → Dispatch Key Combo ⌘V. On failure the Run Script prints `{"alfredworkflow": {"variables": {"<prefix>_action": "failed"}}}` so ⌘V is skipped. From a hotkey with no Alfred window open, the helper may post ⌘V itself with explicit flags (Clipboard's `postPasteShortcut`).
 - Content can't be added to an open sheet: pre-create hidden slots and fill them with updates (Teleprompter's variable chips).
 - No per-word colors anywhere; Markdown has no color syntax. Inline code is the only distinct inline style. Colored things must be views with backgrounds.
-- `markdownarea` draws list bullets itself and sometimes draws them square right after its text is replaced (seen right after a list's text was replaced); the next redraw makes them round. It's Alfred's, not the text's: don't try to fix it from the helper.
+- `markdownarea` sometimes draws list bullets square right after its text is replaced; the next redraw makes them round. It's Alfred's bug: don't work around it in the helper.
 - `markdownarea` renders at its natural height, which is much taller than one line; with a fixed small height it showed nothing. Use labels for one-line rows.
 - A `button` with both `image` and `text` draws them on top of each other.
 - Adaptable macOS colors (`labelColor`, `systemOrangeColor`) and Alfred's theme colors follow the appearance by themselves, but a fixed value (hex, `rgb()`) has no light/dark pair, and the docs offer alpha only for hex, `rgb()` and `hsv()` ([docs](https://www.alfredapp.com/help/alfredui/properties/colour/)). Pick Tailwind shades in the helper from `AppleInterfaceStyle` (`isDarkMode`) and include the appearance in the launch stamp; for a translucent theme color, put it on its own view with `opacity`.
@@ -86,19 +86,19 @@ The Toolkit's reference is [Alfred's UI docs](https://www.alfredapp.com/help/alf
 ### Swift helper pattern
 
 - Name things after the workflow, in lowercase with hyphens: the package `<workflow>.alfredui`, the helper `bin/<workflow>` (what Activity Monitor, Login Items and Privacy & Security show) and the Swift sources in `Sources/`; only the shared library keeps the name `alfredkit/`.
-- One binary per workflow (`<workflow>.alfredui/bin/<workflow>`, gitignored), one process per UI event, commands dispatched in `main.swift`. Keep logic in other files so tests can compile it (`build.sh test` compiles everything except `main.swift`).
-- **Baked first screen:** component templates in `<pkg>/components/` are filled with the launch state and written to `<pkg>/cache/` (gitignored) for `{fileraw:cache/…}`. `launch.json` holds a stamp of every input (data files' mtimes, appearance, templates, day); `open` returns `{}` when it matches, else re-renders. Bake all-or-nothing (`writeBakedScreen`). The `launched` event script runs `async`. Live data (Processes) skips the stamp and re-renders on every open; bake it without a selection, so nothing stale can be acted on before `open` replaces it.
+- One binary per workflow, one process per UI event, commands dispatched in `main.swift`. Keep logic in other files so tests can compile it (`build.sh test` compiles everything except `main.swift`).
+- **Baked first screen:** component templates in `<pkg>/components/` are filled with the launch state and written to `<pkg>/cache/` (gitignored) for `{fileraw:cache/…}`. `launch.json` holds a stamp of every input (data files' mtimes, appearance, templates, day); `open` returns `{}` when it matches, else re-renders. Bake all-or-nothing (`writeBakedScreen`). The `launched` event script runs `async`. Live data (Processes) bakes without a stamp or selection and re-renders on every open ([ADR 0002](docs/adr/0002-processes.md#bake-the-list-without-a-selection-or-preview)).
 - **State:** a `Session` JSON in `~/Library/Caches/com.runningwithcrayons.Alfred/Workflow Data/<bundleid>/`, guarded by `lockSession`. Decode every field with `decodeIfPresent ?? default`. Persistent user data goes to `~/Library/Application Support/Alfred/Workflow Data/<bundleid>/` or, if it should be versioned, into the workflow folder.
 - Ignore the UI's own echoes: a render's `select` fires `changed`; compare with the stored selection and return `{}`.
 - Validate ids that become file names (no `/`, no leading `.`); compare names case-insensitively.
 - Anything that stops processes: confirm with the exact PIDs plus start times and re-check them right before signaling, check afterwards whether they're gone, and read files under other processes' folders only as small regular files (`readSmallFile` in Processes' `System.swift`).
 - External commands (`ps`, `lsof`) get a timeout (`runCommand`, same file).
-- Errors become a `notice` sheet (main window) or are appended to a trace file (after `finish`, where nothing can show them).
-- `build.sh`: resolve `script="${0:A}"` before `cd`; find `kit` by walking up to the nearest folder holding `alfredkit/`; modes: default (build and warm), `test`, `ensure` (rebuild if the binary is missing or older than any `.swift` in the helper or kit), `ready` (`ensure` under a lock, with notifications through the workflow's `build-notice` External Trigger and a Post Notification; every trigger runs it before the helper, through a Run Script and a Conditional in front of the Alfred UI object in Toolkit workflows); Clipboard and Espresso add `install` (build plus their LaunchAgent), which their `ensure` runs; Espresso adds `sudoers`. Copy Processes'. Keyboard Lock deviates: `bin/keyboard-lock`, no `alfredkit/`, no warm ([ADR 0006](docs/adr/0006-keyboard-lock.md#use-a-native-panel-instead-of-the-toolkit)).
+- Errors become a `notice` sheet (main window) or are written to `finish.last` in the session's cache folder (see **State**; after `finish`, where nothing can show them).
+- `build.sh`: copy Processes'. Modes are default (build and warm), `test`, `ensure` and `ready` (`ensure` under a lock, reporting through the workflow's `build-notice` External Trigger) ([ADR 0005](docs/adr/0005-alfred-helper-conventions.md#build-each-helper-on-every-machine-with-buildsh)); Clipboard and Espresso add `install` (build plus their LaunchAgent), which their `ensure` runs, and Espresso adds `sudoers`. Every trigger goes through a Run Script that runs `./build.sh ready` before the helper, in Toolkit workflows followed by a Conditional in front of the Alfred UI object; Clipboard's Paste Queue hotkey runs it only when the helper is missing ([ADR 0003](docs/adr/0003-clipboard.md#paste-the-queue-one-item-at-a-time)). Keyboard Lock deviates: `bin/keyboard-lock`, no `alfredkit/`, no warm ([ADR 0006](docs/adr/0006-keyboard-lock.md#use-a-native-panel-instead-of-the-toolkit)). Espresso deviates: `bin/Espresso.app`, no warm, and its `ensure` also compares the non-Swift files in `Sources/` and `icon.png` ([ADR 0007](docs/adr/0007-espresso.md#package-the-helper-as-espressoapp)).
 
 ### Look and feel
 
-- Window 880×540, `blur: true`; header row: magnifier, search field (font 20, no border), glass capsule buttons, workflow icon (30 pt, baked `header-icon.tiff`); left list 330 wide; preview on the right; footer with status text, the primary action and "Actions ⌘K".
+- Window 880×540, `blur: true`; header row: magnifier, search field (font 20, no border), optional glass capsule buttons, workflow icon (30 pt, baked `header-icon.tiff`); optional row of glass filter pills below it; left list 330 wide (Emoji: a grid instead) with the preview on the right; footer with status text, the primary action and "Actions ⌘K".
 - ⌘K opens an action panel sheet listing only applicable actions with a fixed-width shortcut column (`Menu.swift` in Clipboard and Teleprompter, `Sheets.swift` in Emoji and Processes).
 - Colors: every Tailwind color and shade (50–950) from `Tailwind` in `alfredkit/Tailwind.swift`; light mode 700 glyph on 100 tile, dark mode 300 on 900 (all ≥ 4.5:1).
 - Accessibility: VoiceOver labels on rows, cells, pills and buttons; status as text plus symbol, never color alone; keyboard paths for every action.
@@ -106,17 +106,9 @@ The Toolkit's reference is [Alfred's UI docs](https://www.alfredapp.com/help/alf
 
 ## Verifying changes
 
-In the workflow's folder:
+Run the checks in [`CONTRIBUTING.md`](CONTRIBUTING.md#check-your-change); run `plutil -lint info.plist` after any `plutil` change.
 
-```zsh
-./build.sh test          # Swift helper tests (Clipboard, Emoji, Espresso, Keyboard Lock, Processes, Teleprompter)
-./build.sh               # compile and bake the first screen
-plutil -lint info.plist  # after any plutil change
-```
-
-Never run `./build.sh install`, `./build.sh ensure` or `./build.sh ready` in Clipboard: all three install its LaunchAgent. In Espresso they restart its LaunchAgent, which turns Espresso off; `./build.sh sudoers` asks for a password and is the owner's to run.
-
-From the repo root, `tools/comment-ratchet check` and `/usr/bin/python3 -m unittest discover -s tools` must pass. CI (`.github/workflows/`) runs the ratchet and the plist and JSON checks on every pull request, on Linux, and the helper tests on macOS only when Swift code, `tests/` or a `build.sh` changes.
+Never run `./build.sh install`, `./build.sh ensure` or `./build.sh ready` in Clipboard: all three can reinstall its LaunchAgent. In Espresso they restart its LaunchAgent, which turns Espresso off; `./build.sh sudoers` asks for a password and is the owner's to run.
 
 UI log: `~/Library/Application Support/Alfred/AlfredUI/Logs/<log.path>`; set `log.level` to `info` in `ui.json` to see every event.
 
@@ -133,14 +125,8 @@ This repo has no code comments. This rule overrides any global instruction to wr
 - **Non-obvious decisions** (a platform quirk, a safety rule, a constraint you measured) go into an ADR in `docs/adr/`. Extend the record for that area, or add one from `docs/adr/template.md`.
 - **A hack you can't fix now** gets a GitHub issue labeled `comment-sweep`, not a comment that excuses it.
 - **Tool directives** stay: shebangs, `shellcheck`/`swiftlint`/`luacheck` directives and modelines.
-- **Not covered:** vendored third-party files, listed in `EXCLUDED` in `tools/comment-ratchet` (none yet).
 
-`tools/comment-ratchet` enforces the rule; [ADR 0001](docs/adr/0001-no-code-comments.md) says why.
-
-- **Hook:** `.githooks/pre-commit` rejects a commit when a file has more comments than `.comment-baseline.json` allows. Enable it once per clone with `git config core.hooksPath .githooks`; CI runs `tools/comment-ratchet check` on every pull request.
-- **Ratchet:** the baseline only goes down. After deleting comments, run `tools/comment-ratchet update`.
-- **Remaining comments:** `tools/comment-ratchet list [PATH...]` shows them, also for a whole folder.
-- **Tests:** `/usr/bin/python3 -m unittest discover -s tools`. Add a case to `tools/test_comment_ratchet.py` before changing how the finder reads a language.
+`tools/comment-ratchet` enforces the rule through `.githooks/pre-commit` and CI; [ADR 0001](docs/adr/0001-no-code-comments.md) says why. Before changing how it reads a language, add a case to `tools/test_comment_ratchet.py`.
 
 ## Documentation
 

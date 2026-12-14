@@ -1,6 +1,6 @@
 # 0010: Workflow metadata
 
-Scope: every `workflows/<folder>/info.plist` and `tools/check-workflows`. Code paths below are relative to the repo root.
+Scope: every `workflows/<folder>/info.plist`, `tools/check-workflows` and `tools/test_check_workflows.py`. Code paths below are relative to the repo root.
 
 ## Give every workflow the same author metadata and one of Alfred's default categories
 
@@ -14,7 +14,7 @@ Scope: every `workflows/<folder>/info.plist` and `tools/check-workflows`. Code p
 - The workflows are one person's collection, published so others can install them.
 - Alfred keeps its category list in each user's preferences. Every list starts with Tools, Internet and Productivity, plus the built-in Uncategorised; anything else exists only in the Alfred of someone who added it, like the owner's own "By me".
 - Alfred identifies a workflow by its bundle ID, so an import with the same ID updates the installed workflow.
-- Projects shipped without a website once, and nothing noticed.
+- Missing metadata isn't visible in Alfred until someone opens the details sheet.
 
 ### Decision
 

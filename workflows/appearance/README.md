@@ -13,7 +13,7 @@ Switches macOS between light and dark mode.
 | Light keyword (Workflow Configuration → **Light Mode Keyword**, default `light`) | Light mode |
 | Dark keyword (Workflow Configuration → **Dark Mode Keyword**, default `dark`) | Dark mode |
 | Toggle keyword (Workflow Configuration → **Toggle Keyword**, default `toggle`) | The other mode |
-| Toggle hotkey | The other mode; ships without a key |
+| Toggle hotkey | The other mode |
 
 ## Requirements
 

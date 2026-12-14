@@ -6,23 +6,39 @@ Scope: `workflows/processes/`. Code paths below are relative to that folder.
 
 - Status: accepted
 - Date: 2026-12-01
-- Code: `Sources/main.swift:refresh`, `Sources/main.swift:bakedComponents`, `Sources/System.swift:Session.open`, `Sources/System.swift:Session.typed`, `Sources/System.swift:Session.closed`, `processes.alfredui/ui.json` (`quit` event)
+- Code: `Sources/main.swift:refresh`, `Sources/main.swift:bakedComponents`, `Sources/System.swift:Session.open`
 
 ### Context
 
-The window should show a recent list immediately on open ([0005](0005-alfred-helper-conventions.md#bake-the-first-screen)). Processes data is live, so a baked selection could be acted on before `open` replaces it, and command lines can hold tokens. The cache sits in the synced package folder. The pulse ticks every few seconds while the window is open. `open` runs async, so letters typed into the opening window can reach the helper before `open` does.
+The window should show a recent list immediately on open ([0005](0005-alfred-helper-conventions.md#bake-the-first-screen)). Processes data is live, so a baked selection could be acted on before `open` replaces it, and command lines can hold tokens. The cache sits in the synced package folder. The pulse ticks every few seconds while the window is open.
 
 ### Decision
 
-Processes bakes without a stamp; its `launch.json` is `{}`. `refresh(bakes:)` bakes on `refresh`, `warm` and the first `tick` after `open`; the pulse's later ticks don't bake, so files in the workflow folder aren't rewritten every few seconds. The baked screen has no selection and an empty preview, and `render` sends the header icon's absolute path on every render. `open` renders the cached list at once with `updating` set; the first tick replaces it. The search field is only written when the keyword brought a query. To keep letters typed while the window opens, the session tracks the window: the Toolkit's `quit` event runs `closed`, which marks it closed; `typed` notes any text typed while it's closed (that is, into a window whose `open` hasn't run yet), even text equal to the last search; and `open` keeps the query only if such text was noted, otherwise it starts empty, then marks the window open. `open` runs asynchronously, so a window closed right away can run `closed` before its own `open`: `closed` then remembers that (`closedBeforeOpen`), and that `open` leaves the window marked closed.
+Processes bakes without a stamp; its `launch.json` is `{}`. `refresh(bakes:)` bakes on `refresh`, `warm`, `restart` and the first `tick` after `open`; later ticks don't, so files in the workflow folder aren't rewritten on every pulse. The baked screen has no selection and an empty preview; `render` sends the header icon's absolute path every time. `open` renders the cached list at once with `updating` set; the first tick replaces it. The search field is written only when the keyword brought a query.
 
 ### Consequences
 
 - The baked screen is never more recent than the last open's first tick.
 - Don't put selections or preview details into the bake.
+
+## Keep letters typed while the window opens
+
+- Status: accepted
+- Date: 2026-12-01
+- Code: `Sources/System.swift:Session.open`, `Sources/System.swift:Session.typed`, `Sources/System.swift:Session.closed`, `processes.alfredui/ui.json` (`quit` event)
+
+### Context
+
+`open` runs async, so letters typed into the opening window can reach the helper before `open` does. A window closed right away can run `closed` before its own `open`.
+
+### Decision
+
+The session tracks the window: the Toolkit's `quit` event runs `closed`, which marks it closed; `typed` notes any text typed while it's closed (that is, into a window whose `open` hasn't run yet), even text equal to the last search; and `open` keeps the query only if such text was noted, otherwise it starts empty, then marks the window open. When `closed` runs before its window's `open`, it remembers that (`closedBeforeOpen`), and that `open` leaves the window marked closed.
+
+### Consequences
+
 - This relies on `quit` firing on every close. Checked on 2026-12-01 for ⎋, the hotkey pressed again, an action that closes the window (⌘C) and a click into another app. If Alfred quits without it (a crash), the next window treats early typing as normal typing and starts empty once; it never shows the old search.
 - Known limit: a search event from the closing window that reaches the session after `closed` (typing and closing within a split second) counts as typed before the next open, so the next window opens filtered by it once. Whether Alfred delivers such late events at all is unverified. A fix needs a per-window token that the window sends back with every search event (a Toolkit variable set by `open`).
-- A session saved before this change has no window state and counts as closed, so the first open after an update keeps early typing.
 
 ## Hold the session lock only to render
 
@@ -36,7 +52,7 @@ Every event waits on the session lock ([0005](0005-alfred-helper-conventions.md#
 
 ### Decision
 
-The live refresh (`tick`) captures the snapshot before taking the lock, so it holds the lock only to render, and a selection made meanwhile is already in the session it renders. Unlike the other helpers, Processes' `warm` takes the lock; `finish` and `restart-wait` don't.
+The live refresh (`tick`) captures the snapshot before taking the lock, so it holds the lock only to render, and a selection made meanwhile is already in the session it renders. Which commands skip the lock: [0005](0005-alfred-helper-conventions.md#serialize-ui-events-with-a-session-lock).
 
 ### Consequences
 
@@ -82,7 +98,7 @@ Each line is split into a fixed number of fields, and the executable or argument
 
 ### Decision
 
-IPv4 and IPv6 sockets of one PID and port become one `Listener`. `read` accepts exit status 1 with empty output from `lsof`. `gitInfo` walks up from the folder and reads `.git` and `HEAD` directly (no `git` process), following a worktree's pointer file; it doesn't standardize paths, so the `/private` prefix stays consistent with `lsof`. A test in `tests/main.swift` covers `projectLabel` under `/private`.
+IPv4 and IPv6 sockets of one PID and port become one `Listener`. `read` accepts exit status 1 with empty output from `lsof`. `gitInfo` walks up from the folder and reads `.git` and `HEAD` directly (no `git` process), following a worktree's pointer file; it doesn't standardize paths, so the `/private` prefix stays consistent with `lsof`.
 
 ### Consequences
 
@@ -227,7 +243,7 @@ Working folders and bundle paths come from other processes and are untrusted: a 
 
 - Status: accepted
 - Date: 2026-12-01
-- Code: `Sources/System.swift:Snapshot.save`, `Sources/System.swift:writeTextToPasteboard`, `Sources/main.swift:refresh`, `Sources/main.swift:appendTrace`
+- Code: `Sources/System.swift:Snapshot.save`, `Sources/System.swift:writeTextToPasteboard`, `Sources/main.swift:refresh`, `Sources/System.swift:appendTrace`
 
 ### Context
 
@@ -235,7 +251,7 @@ Command lines can hold tokens.
 
 ### Decision
 
-`snapshot.json` is written with mode 0600. Copied command lines (`copy-command`) are marked with `org.nspasteboard.ConcealedType`, so clipboard managers skip them. The baked screen, which lives in the synced package folder, has no preview and therefore no command lines. The `finish` trace records only the action and the text length.
+`snapshot.json` is written with mode 0600. Copied command lines (`copy-command`) are marked with `org.nspasteboard.ConcealedType`, so clipboard managers skip them. The baked screen, which lives in the synced package folder, has no preview and therefore no command lines. The `finish` trace records the action and the text length, and on failure the error, which can name a folder or URL but never a copied text.
 
 ### Consequences
 
@@ -253,7 +269,7 @@ Command lines can hold tokens.
 
 ### Decision
 
-Opening, refreshing, sorting and stopping never select a row. With `behaviour.selection.allowempty`, an empty `select` means no selection, and `render` sends `selectnone` to clear the list's own selection. ↑ and ↓ go through the helper (`move`), so only the helper decides the selection; the divider and Show More rows are stepped over and the ends don't wrap. Typing clears the selection; the search field's `typingstopped` (`settle`) selects the sole remaining result, and ↩ with nothing selected acts on that sole result. Without a search, the Processes view shows `Processes Shown` rows per loaded page plus a Show More row; ↓ within three rows of the end loads another page, and the selected process stays listed even if it slips out of the loaded pages. Ports are always sorted by port, so the sort picker is hidden there.
+Opening, refreshing, sorting and stopping never select a row. With `behaviour.selection.allowempty`, an empty `select` means no selection, and `render` sends `selectnone` to clear the list's own selection. ↑ and ↓ go through the helper (`move`), so only the helper decides the selection; the divider and Show More rows are stepped over and the ends don't wrap. Typing clears the selection; the search field's `typingstopped` (`settle`) selects the sole remaining result, and ↩ with nothing selected acts on that sole result. Without a search, the Processes view shows `Processes Shown` rows per loaded page plus a Show More row; ↓ within three rows of the end loads another page, and the selected process stays listed even if it slips out of the loaded pages.
 
 ### Consequences
 

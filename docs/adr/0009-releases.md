@@ -27,7 +27,6 @@ Scope: `tools/package-workflow`, `tools/test_package_workflow.py`, `.github/work
 - An imported Swift workflow needs the Xcode Command Line Tools, and its first use waits for the build.
 - The hotkeys committed in `info.plist` ship as suggested defaults; Alfred reports conflicts on import.
 - A file a workflow needs at runtime must be tracked inside its folder or in `alfredkit/`; anything else is missing from the release.
-- A workflow linked from a clone shows the version of its latest release, or of the one being prepared, in Alfred's details sheet.
 - A change that's merged without a version bump ships with the next release that bumps it.
 - GitHub creates no workflow events for a push of more than three tags, so a batch of releases needs one push per tag.
 - Importing a release where the same workflow is linked from a clone updates the linked workflow, because the bundle IDs match.

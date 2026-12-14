@@ -40,7 +40,7 @@ The first use builds the helper: a notification says so, and the lock starts aft
 
 ## How it works
 
-The trigger runs `bin/keyboard-lock start`, whose output Alfred posts as a notification when there is any. `start` checks that no lock is running and that an event tap can be created, then starts `keyboard-lock lock` in the background and returns. `lock` installs a keyboard event tap and shows the panel; quitting it removes the tap, so a crash unlocks the keyboard too. Unlike the other Swift helpers, it has no Toolkit window and doesn't compile `alfredkit/`.
+The trigger runs `bin/keyboard-lock start`; Alfred posts anything it prints as a notification. `start` checks that an event tap can be created, then starts `keyboard-lock lock` in the background and returns. `lock` exits when another lock holds the lock file; otherwise it installs a keyboard event tap and shows the panel. Any end of the process removes the tap, so a crash unlocks the keyboard too.
 
 - `Sources/Filter.swift`: decides which key events pass.
 - `Sources/Tap.swift`: the event tap.
@@ -61,6 +61,6 @@ Why it works this way: [ADR 0006](../../docs/adr/0006-keyboard-lock.md).
 ## Troubleshooting
 
 - **"Alfred needs Accessibility to lock the keyboard":** Alfred isn't allowed to filter key events. Turn Alfred on in System Settings → Privacy & Security → **Accessibility**, then run the keyword again.
-- **The keyboard stays locked and you can't reach the panel:** press the Touch ID or power button briefly to lock the screen; the screen lock ends the keyboard lock. Or quit `keyboard-lock` from Activity Monitor; quitting it unlocks the keyboard.
+- **The keyboard stays locked and you can't reach the panel:** press the Touch ID or power button briefly to lock the screen; the screen lock ends the keyboard lock. Or quit `keyboard-lock` in Activity Monitor.
 - **Typing still reaches an app:** that app turned on Secure Event Input (a focused password field, or Terminal's Secure Keyboard Entry), which macOS lets no app filter. Click Unlock, move focus out of that field or turn Secure Keyboard Entry off, then lock again.
 - **Volume or brightness still changes:** that key is handled by the keyboard's firmware or by macOS before apps see it, and no app can block it.

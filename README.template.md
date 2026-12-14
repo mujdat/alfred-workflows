@@ -19,7 +19,7 @@
 
 - Alfred 6 with Powerpack.
 - <Permission> for Alfred (System Settings → Privacy & Security → **<Pane>**): <what fails without it>.
-- Xcode Command Line Tools, for `swiftc`.
+- <Only for workflows with a build.sh.> Xcode Command Line Tools, for `swiftc`.
 
 ## Install and update
 
@@ -50,7 +50,7 @@ Why it works this way: [ADR 000N](<rel>/docs/adr/000N-<slug>.md).
 
 ## Troubleshooting
 
-The UI log is `~/Library/Application Support/Alfred/AlfredUI/Logs/<name>.log`; set `log.level` in `ui.json` to `info` to log every event.
+<Only for Toolkit workflows.> The UI log is `~/Library/Application Support/Alfred/AlfredUI/Logs/<name>.log`; set `log.level` in `ui.json` to `info` to log every event.
 
 - **<Symptom as the user sees it>:** <cause>. <Fix>.
 

@@ -22,7 +22,7 @@ Your processes and listening ports in one window: quit or force quit, free a dev
 | ⌘2 | Ports view, like its pill |
 | ⌘R | Refresh now |
 
-The window refreshes on its own while it's open and shows the last list at once on opening, with "Updating…" in the footer. Nothing is selected until you pick a row with the arrow keys or a click; when a search leaves one row, that row is selected and ↩ acts on it. With nothing selected, the details pane says "Nothing selected".
+The window refreshes on its own while it's open and shows the last list at once on opening, with "updating…" at the end of the footer status. Nothing is selected until you pick a row with the arrow keys or a click; when a search leaves one row, that row is selected and ↩ acts on it. With nothing selected, the details pane says "Nothing selected".
 
 **Processes Shown** in Workflow Configuration sets how many processes the list shows at first and how many more each page adds (default `15`, `0` for all).
 
@@ -58,7 +58,7 @@ Freeing a port stops the runner that started the listener and everything below i
 
 - Alfred 6 with Powerpack.
 - Xcode Command Line Tools, for `swiftc`.
-- Rex in `/Applications`: without it Open Folder in Rex does nothing.
+- Rex in `/Applications`: without it Open Folder in Rex fails, and `<cache>/finish.last` says why.
 
 ## Install and update
 
@@ -72,14 +72,14 @@ The first use builds the helper: a notification says so, and the window opens af
 
 ## How it works
 
-A Toolkit window with a Swift helper, built like the others ([AGENTS.md](../../AGENTS.md#swift-helper-pattern)); this one differs in refreshing live: the Toolkit's `pulse` in `ui.json` runs `processes tick` while the window is open. Each refresh reads `ps` and `lsof`, and finds each server folder's git branch from its `.git`.
+A Toolkit window with a Swift helper, built like the others ([AGENTS.md](../../AGENTS.md#swift-helper-pattern)), that refreshes live: `ui.json`'s `pulse` runs `processes tick` while the window is open. Each refresh reads `ps` and `lsof`, and finds each server folder's git branch from its `.git`.
 
 - `Sources/Processes.swift`: parses `ps`, groups apps, builds the process tree, and decides what Free Port and Force Quit stop and what's protected.
 - `Sources/Ports.swift`: parses `lsof`, finds git branches and dev servers.
 - `Sources/System.swift`: runs the commands, sends signals and keeps the snapshot.
 - `Sources/Render.swift`, `Sources/Sheets.swift`: build the window and its sheets.
 
-Why it works this way: [ADR 0002](../../docs/adr/0002-processes-and-alfredkit.md), [ADR 0005](../../docs/adr/0005-alfred-helper-conventions.md).
+Why it works this way: [ADR 0002](../../docs/adr/0002-processes.md), [ADR 0005](../../docs/adr/0005-alfred-helper-conventions.md).
 
 ## Data
 
@@ -98,5 +98,5 @@ The UI log is `~/Library/Application Support/Alfred/AlfredUI/Logs/processes.log`
 
 - **"macOS refused to signal …":** the process belongs to another user or macOS protects it. Stop it from Activity Monitor or a terminal with `sudo`.
 - **A port is missing:** only listening TCP ports of your own processes are shown.
-- **The list stays on "Updating…" or the footer says "Couldn't update: …":** `ps` or `lsof` didn't answer, so the last list stays. Set `log.level` to `info` and check the UI log for each pulse.
+- **The footer keeps saying "updating…" or says "Couldn't update: …":** `ps` or `lsof` didn't answer, so the last list stays. Check the UI log (see above) for each pulse.
 - **Restart didn't reopen the app:** the app didn't quit in time, or `open` failed. `<cache>/finish.last` says which.
