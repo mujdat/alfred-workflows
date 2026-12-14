@@ -217,8 +217,7 @@
 				<key>escaping</key>
 				<integer>102</integer>
 				<key>script</key>
-				<string># Runs after the Alfred UI has closed, so paste reaches the app that was frontmost before.
-./clipboard.alfredui/bin/clipboard finish "${ck_action:-}" "${ck_uid:-}" "${1:-}" "${ck_grid:-}"</string>
+				<string>./clipboard.alfredui/bin/clipboard finish "${ck_action:-}" "${ck_uid:-}" "${1:-}" "${ck_grid:-}"</string>
 				<key>scriptargtype</key>
 				<integer>1</integer>
 				<key>scriptfile</key>

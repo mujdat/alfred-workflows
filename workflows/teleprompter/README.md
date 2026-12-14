@@ -2,7 +2,7 @@
 
 # Teleprompter
 
-A prompt library whose prompts are Markdown files with fill-in variables: pick one, fill in the blanks, and it's copied or pasted into the frontmost app.
+A prompt library whose prompts are Markdown files with fill-in variables: pick one, fill in the blanks, and paste it into the frontmost app or copy it.
 
 **Open:** keyword from Workflow Configuration → **Keyword** (default `tp`), or a hotkey you assign in Alfred Preferences → Workflows → Teleprompter
 

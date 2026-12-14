@@ -2,6 +2,7 @@ import importlib.machinery
 import importlib.util
 import json
 import os
+import plistlib
 import shutil
 import stat
 import subprocess
@@ -59,6 +60,50 @@ class Detection(unittest.TestCase):
     def test_refuses_a_shell_file_that_ends_inside_a_heredoc(self):
         with self.assertRaises(ratchet.Unreadable):
             ratchet.comments_in("a.sh", "cat <<EOF\nbody\n")
+
+    def test_finds_comments_in_an_alfred_script(self):
+        text = plistlib.dumps({"objects": [{"config": {"type": 11, "script": "# why\necho a && b # real\n"}}]}).decode()
+
+        found = ratchet.comments_in("workflows/x/info.plist", text)
+
+        self.assertEqual([body for _, body in found], ["# why", "# real"])
+        self.assertEqual([text.split("\n")[line - 1].strip() for line, _ in found], ["<string># why", "echo a &amp;&amp; b # real"])
+
+    def test_reports_each_alfred_comment_at_its_own_line(self):
+        text = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0">\n<dict>\n\t<key>objects</key>\n\t<array>\n'
+            "\t\t<dict><key>config</key><dict><key>type</key><integer>11</integer><key>script</key><string>echo a # same</string></dict></dict>\n"
+            "\t\t<dict><key>config</key><dict><key>type</key><integer>11</integer><key>script</key><string>echo b\necho &apos;c&apos; # same</string></dict></dict>\n"
+            "\t</array>\n</dict>\n</plist>\n"
+        )
+
+        self.assertEqual([line for line, _ in ratchet.comments_in("workflows/x/info.plist", text)], [6, 8])
+
+    def test_refuses_an_alfred_script_that_ends_inside_a_quote_and_names_its_line(self):
+        text = plistlib.dumps({"objects": [{"config": {"type": 11, "script": "echo 'open\n"}}]}).decode()
+        line = next(number for number, row in enumerate(text.split("\n"), 1) if "echo" in row)
+
+        with self.assertRaisesRegex(ratchet.Unreadable, f"line {line}"):
+            ratchet.comments_in("workflows/x/info.plist", text)
+
+    def test_refuses_an_info_plist_that_does_not_parse(self):
+        with self.assertRaises(ratchet.Unreadable):
+            ratchet.comments_in("workflows/x/info.plist", "<plist><dict>")
+
+    def test_skips_objects_whose_config_is_not_a_dictionary(self):
+        text = plistlib.dumps({"objects": [{"config": ["type", 11]}, {"config": {"type": [11], "script": "# x\n"}}, {"config": {"type": False, "script": "# x\n"}}]}).decode()
+
+        self.assertEqual(ratchet.comments_in("workflows/x/info.plist", text), [])
+
+    def test_ignores_scripts_alfred_runs_with_a_language_other_than_a_shell(self):
+        text = plistlib.dumps({"objects": [{"config": {"type": 7, "script": "// JavaScript\n"}}]}).decode()
+
+        self.assertEqual(ratchet.comments_in("workflows/x/info.plist", text), [])
+
+    def test_ignores_other_plists(self):
+        text = plistlib.dumps({"objects": [{"config": {"type": 11, "script": "# why\n"}}]}).decode()
+
+        self.assertEqual(ratchet.comments_in("workflows/x/Sources/Info.plist", text), [])
 
     def test_cases(self):
         for name, path, text, expected in self.CASES:

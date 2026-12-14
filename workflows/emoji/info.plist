@@ -175,8 +175,7 @@
 				<key>escaping</key>
 				<integer>102</integer>
 				<key>script</key>
-				<string># Runs after the Alfred UI has closed, so paste reaches the app that was frontmost before.
-./emoji.alfredui/bin/emoji finish "${em_action:-}" "${1:-}"</string>
+				<string>./emoji.alfredui/bin/emoji finish "${em_action:-}" "${1:-}"</string>
 				<key>scriptargtype</key>
 				<integer>1</integer>
 				<key>scriptfile</key>

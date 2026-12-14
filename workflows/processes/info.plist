@@ -222,8 +222,7 @@
 				<key>escaping</key>
 				<integer>102</integer>
 				<key>script</key>
-				<string># Runs after the Alfred UI has closed: copy, open in the browser, Finder or Rex.
-./processes.alfredui/bin/processes finish "${pk_action:-}" "${1:-}"</string>
+				<string>./processes.alfredui/bin/processes finish "${pk_action:-}" "${1:-}"</string>
 				<key>scriptargtype</key>
 				<integer>1</integer>
 				<key>scriptfile</key>
