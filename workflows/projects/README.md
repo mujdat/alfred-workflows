@@ -25,7 +25,7 @@ Every non-hidden folder one and two levels deep in the projects folder: `<projec
 ## Requirements
 
 - Alfred 6 with Powerpack.
-- The app set as **Open with**, installed: otherwise ⌘↩ posts a notification saying it couldn't open the folder.
+- The app set as **Open with**, installed: otherwise ⌘↩ posts a notification saying it couldn't open the folder. Rex must be in `/Applications`; otherwise ⌘↩ says Rex didn't open a session.
 
 ## How it works
 

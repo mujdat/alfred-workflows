@@ -26,7 +26,7 @@
 				<key>modifiers</key>
 				<integer>1048576</integer>
 				<key>modifiersubtext</key>
-				<string>Open in new Rex session</string>
+				<string></string>
 				<key>vitoclose</key>
 				<false/>
 			</dict>
@@ -112,7 +112,7 @@ print -r -- "{\"items\":[${(j:,:)items}]}"</string>
 				<key>scriptfile</key>
 				<string></string>
 				<key>subtext</key>
-				<string>Open a ~/Developer folder (⌘ for Rex)</string>
+				<string>Open a project folder</string>
 				<key>title</key>
 				<string>Projects</string>
 				<key>type</key>
@@ -285,7 +285,7 @@ fi
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>1.0.1</string>
+	<string>1.0.2</string>
 	<key>webaddress</key>
 	<string>https://mujdat.dev</string>
 </dict>
