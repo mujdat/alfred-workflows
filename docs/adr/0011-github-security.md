@@ -16,7 +16,7 @@ Scope: `.github/workflows/`, `.github/dependabot.yml`, `.github/SECURITY.md`, th
 
 ### Decision
 
-- Every `uses:` names a full commit SHA, without a version comment ([0001](0001-no-code-comments.md)).
+- Every `uses:` names a full commit SHA, without a version comment ([0001](0001-no-code-comments.md)). The repo's Actions settings require it (`sha_pinning_required`) and allow only actions owned by GitHub, so a workflow can't use any other action, also in a pull request.
 - Dependabot checks the `github-actions` ecosystem weekly and opens a pull request that moves the SHA; Dependabot security updates are on as well.
 
 ### Consequences
@@ -46,3 +46,25 @@ Scope: `.github/workflows/`, `.github/dependabot.yml`, `.github/SECURITY.md`, th
 
 - Reports arrive as draft security advisories that only the owner sees; a fix can be prepared in the advisory's private fork.
 - A push that trips push protection needs the secret removed, or a bypass with a reason, which GitHub records.
+
+## Run CI for pull requests from forks only after the owner approves it
+
+- Status: accepted
+- Date: 2026-12-14
+- Code: `.github/workflows/checks.yml`, `.github/workflows/swift.yml`
+
+### Context
+
+- For the `pull_request` trigger, GitHub runs the workflow files from the pull request itself, so a pull request that edits `.github/workflows/` runs its own commands.
+- Such a run gets a read-only token and no secrets, but it runs on GitHub's machines under this repo's name.
+- GitHub's default asks for approval only for first-time contributors.
+
+### Decision
+
+- The Actions setting for fork pull requests requires approval for all external contributors (`all_external_contributors`).
+- No workflow uses `pull_request_target` or `workflow_run`, which would run code from a fork with write access or secrets.
+
+### Consequences
+
+- Every pull request from someone without write access waits for the owner to approve its CI after reading the diff, including changes under `.github/workflows/`.
+- Dependabot's pull requests come from this repo, not a fork, and run without approval.
