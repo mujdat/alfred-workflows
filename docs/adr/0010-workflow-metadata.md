@@ -1,6 +1,6 @@
 # 0010: Workflow metadata
 
-Scope: every `workflows/<folder>/info.plist` and `tools/check-workflows`. Code paths below are relative to the repo root.
+Scope: every `workflows/<folder>/info.plist`, `tools/check-workflows` and `tools/test_check_workflows.py`. Code paths below are relative to the repo root.
 
 ## Give every workflow the same author metadata and one of Alfred's default categories
 

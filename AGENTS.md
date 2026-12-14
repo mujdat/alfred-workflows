@@ -53,7 +53,7 @@ The Toolkit's reference is [Alfred's UI docs](https://www.alfredapp.com/help/alf
 **Actions:**
 
 - `{"type": "script", "src": "bin/helper", "args": [...], "async": bool}`: runs relative to the package; prints JSON.
-- `{"type": "json", "src": {...}}` with keys `update` (`{"ids": {id: props}, "relayout": true}`), `sheet` (`{id, root, closeonescape}` to open, `{"close": id}` to close; both in one object replace one sheet with another), `finish` (`{"variables": {...}, "args": "..."}` closes the UI and continues the workflow), `functions` (`{"ids": {list: ["selectnext"]}}`).
+- `{"type": "json", "src": {...}}` with keys `update` (`{"ids": {id: props}, "relayout": true}`), `sheet` (`{id, root, closeonescape}` to open, `{"close": id}` to close; both in one object replace one sheet with another), `finish` (`{"variables": {...}, "args": "..."}` closes the UI and continues the workflow), `functions` (`{"ids": {list: "selectnext"}}`, or an array of names such as `["selectnone", "scrolltop"]`).
 - `{"type": "function", "src": id, "args": "selectnext"}`.
 
 **Pulse:** a top-level `pulse` in `ui.json` (`src`, `args`, `interval` in seconds, `intervalmode` `delay` or `regular`, `now: true` for one run at once) runs a script periodically while the window is open; its JSON output applies like an action, and a `pulse` key in any response reconfigures it (`interval: 0` stops it). Use it for live data ([docs](https://www.alfredapp.com/help/alfredui/pulse/)).
@@ -93,7 +93,7 @@ The Toolkit's reference is [Alfred's UI docs](https://www.alfredapp.com/help/alf
 - Validate ids that become file names (no `/`, no leading `.`); compare names case-insensitively.
 - Anything that stops processes: confirm with the exact PIDs plus start times and re-check them right before signaling, check afterwards whether they're gone, and read files under other processes' folders only as small regular files (`readSmallFile` in Processes' `System.swift`).
 - External commands (`ps`, `lsof`) get a timeout (`runCommand`, same file).
-- Errors become a `notice` sheet (main window) or are written to `<cache>/finish.last` (after `finish`, where nothing can show them).
+- Errors become a `notice` sheet (main window) or are written to `finish.last` in the session's cache folder (see **State**; after `finish`, where nothing can show them).
 - `build.sh`: copy Processes'. Modes are default (build and warm), `test`, `ensure` and `ready` (`ensure` under a lock, reporting through the workflow's `build-notice` External Trigger) ([ADR 0005](docs/adr/0005-alfred-helper-conventions.md#build-each-helper-on-every-machine-with-buildsh)); Clipboard and Espresso add `install` (build plus their LaunchAgent), which their `ensure` runs, and Espresso adds `sudoers`. Every trigger goes through a Run Script that runs `./build.sh ready` before the helper, in Toolkit workflows followed by a Conditional in front of the Alfred UI object; Clipboard's Paste Queue hotkey runs it only when the helper is missing ([ADR 0003](docs/adr/0003-clipboard.md#paste-the-queue-one-item-at-a-time)). Keyboard Lock deviates: `bin/keyboard-lock`, no `alfredkit/`, no warm ([ADR 0006](docs/adr/0006-keyboard-lock.md#use-a-native-panel-instead-of-the-toolkit)). Espresso deviates: `bin/Espresso.app`, no warm, and its `ensure` also compares the non-Swift files in `Sources/` and `icon.png` ([ADR 0007](docs/adr/0007-espresso.md#package-the-helper-as-espressoapp)).
 
 ### Look and feel
