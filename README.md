@@ -1,6 +1,6 @@
 # Alfred workflows
 
-Alfred 6 workflows for everyday macOS chores: rich windows built with the Alfred UI Toolkit, small scripts, and native Swift helpers where the Toolkit can't reach, such as the menu bar or a panel that blocks the keyboard.
+Alfred workflows for everyday chores: rich windows built with the Alfred UI Toolkit, small scripts, and native Swift helpers where the Toolkit can't reach, such as the menu bar or a panel that blocks the keyboard.
 
 ## Workflows
 
