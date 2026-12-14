@@ -17,7 +17,7 @@ import re
 import subprocess
 import sys
 import tokenize
-from xml.sax.saxutils import escape
+from xml.parsers import expat
 
 
 
@@ -279,20 +279,56 @@ def toml_comments(text):
     return comments
 
 
-def alfred_comments(text):
-    try:
-        workflow = plistlib.loads(text.encode("utf-8"))
-    except Exception:
-        return []
+def plist_strings(text):
+    strings, current = [], None
+    parser = expat.ParserCreate()
 
-    comments, lines = [], text.split("\n")
+    def opened(name, attributes):
+        nonlocal current
+        if name == "string":
+            current = [parser.CurrentLineNumber, []]
+
+    def closed(name):
+        nonlocal current
+        if name == "string" and current:
+            strings.append((current[0], "".join(current[1])))
+            current = None
+
+    def characters(data):
+        if current:
+            current[1].append(data)
+
+    parser.StartElementHandler, parser.EndElementHandler, parser.CharacterDataHandler = opened, closed, characters
+    try:
+        parser.Parse(text, True)
+        workflow = plistlib.loads(text.encode("utf-8"))
+    except Exception as error:
+        raise Unreadable(f"isn't a readable plist: {error}")
+    return workflow, strings
+
+
+def alfred_scripts(workflow):
     for item in workflow.get("objects", []) if isinstance(workflow, dict) else []:
-        config = item.get("config", {}) if isinstance(item, dict) else {}
-        if config.get("type") not in ALFRED_SHELL_TYPES or not isinstance(config.get("script"), str):
+        config = item.get("config") if isinstance(item, dict) else None
+        if not isinstance(config, dict):
             continue
-        for _, body in shell_comments(config["script"]):
-            line = next((number for number, row in enumerate(lines, 1) if escape(body) in row), 1)
-            comments.append((line, body))
+        kind, script = config.get("type"), config.get("script")
+        if type(kind) is int and kind in ALFRED_SHELL_TYPES and isinstance(script, str):
+            yield script
+
+
+def alfred_comments(text):
+    workflow, strings = plist_strings(text)
+    comments, used = [], set()
+    for script in alfred_scripts(workflow):
+        index = next(i for i, (_, value) in enumerate(strings) if value == script and i not in used)
+        used.add(index)
+        start = strings[index][0]
+        try:
+            found = shell_comments(script)
+        except Unreadable as error:
+            raise Unreadable(f"the script starting on line {start}: {error}")
+        comments.extend((start + line - 1, body) for line, body in found)
     return comments
 
 

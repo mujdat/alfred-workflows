@@ -214,6 +214,7 @@ expect(fillValues([Variable(name: "a", type: .multiline)], arguments: ["a", " \n
 expect(fillValues([Variable(name: "a")], arguments: ["a", "  "]), [:], "leaves a field left empty unfilled, so its {name} stays visible")
 expect(fill("Hi {name}", values: fillValues([Variable(name: "name")], arguments: ["name", ""])), "Hi {name}", "keeps {name} in the result when its field is empty")
 expect((try? JSONDecoder().decode(Session.self, from: Data(#"{"query":"review"}"#.utf8)))?.query, "review", "keeps the stored query when the session file lacks a field")
+expect((try? JSONDecoder().decode(Session.self, from: Data(#"{"selected":"summarize"}"#.utf8)))?.selected, "summarize", "keeps the stored selection when the session file lacks the query")
 
 let querySheet = String(decoding: try! JSONSerialization.data(withJSONObject: variablesSheet(Prompt(id: "q", title: "Q", body: "{query}"), variables: [Variable(name: "query")])), as: UTF8.self)
 expect(querySheet.contains("{query}"), false, "escapes a variable named like an Alfred placeholder in the Variables sheet")
