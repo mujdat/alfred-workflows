@@ -1,6 +1,6 @@
 # Contributing
 
-Pull requests are welcome. Keep each one to a single change, and open an issue first for a new workflow or a bigger redesign. This is a personal collection: every workflow, a contributed one too, lists Müjdat Korkmaz as its author and `https://mujdat.dev` as its website ([ADR 0010](docs/adr/0010-workflow-metadata.md)); your contribution shows in the git history and the pull request.
+Pull requests are welcome. Keep each one to a single change, and open an issue first for a new workflow or a bigger redesign. Report a vulnerability privately as described in [`SECURITY.md`](.github/SECURITY.md), not in an issue or pull request. This is a personal collection: every workflow, a contributed one too, lists Müjdat Korkmaz as its author and `https://mujdat.dev` as its website ([ADR 0010](docs/adr/0010-workflow-metadata.md)); your contribution shows in the git history and the pull request.
 
 ## Set up
 

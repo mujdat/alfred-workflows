@@ -20,6 +20,7 @@ Scope: the whole repo: the Alfred 6 workflows in `workflows/`, the shared Swift 
 - Every workflow's `info.plist` carries `createdby` "Müjdat Korkmaz", `webaddress` `https://mujdat.dev`, `bundleid` `dev.mujdat.<folder>` (the folder is the `name` in kebab case, a short explanatory name such as Clipboard or Projects), a `category` of Tools, Internet or Productivity, and a `readme` that is the README's first sentence (plus its constraint sentence, if any) followed by `Details: README.md in this workflow's folder.` `tools/check-workflows` enforces it in CI ([ADR 0010](docs/adr/0010-workflow-metadata.md)). A new workflow also goes into the workflow list of `.github/ISSUE_TEMPLATE/bug.yml`; the check enforces that too.
 - `alfredkit/*.swift` is Swift shared by every helper: placeholder escaping, Tailwind palette and `isDarkMode`, sheets, notices, `emit`, `applyUpdate`, screen baking with `bakeComponents`/`writeBakedScreen`, `lockSession`, and the Workflow Configuration lookup `userConfigurationValue`/`userConfigurationFlag`. File names must stay unique across a helper's sources (swiftc rejects duplicates).
 - `main` changes only through squash-merged pull requests with the `Checks` job passing; only the owner may push or force-push directly. The rules live in `.github/rulesets/` ([ADR 0008](docs/adr/0008-branch-protection.md)); edit them there and update GitHub to match.
+- Every `uses:` in `.github/workflows/` names a full commit SHA, with no version comment; Dependabot moves the SHAs ([ADR 0011](docs/adr/0011-github-security.md)).
 - Builds run unattended (`ensure` after a pull, `ready` on first use), so build steps that depend on runtime state (Alfred's DB, permissions) must not be fatal.
 
 ## Patterns
@@ -149,6 +150,7 @@ This repo has no code comments. This rule overrides any global instruction to wr
 |---|---|---|---|
 | `README.md` (root) | Someone deciding whether to install a workflow | What the repo is, the workflows with one line each, how to install and update, how the workflows are built | Per-workflow details, reasons |
 | `CONTRIBUTING.md` | Someone sending a pull request | Development setup, checks, pull request expectations | Workflow behavior, reasons |
+| `.github/SECURITY.md` | Someone who found a vulnerability | How to report it privately, scope, supported versions | Details of any vulnerability, reasons |
 | Workflow README | Someone using or maintaining one workflow | Behavior, triggers (where to set them), requirements and what fails without each, build, a short architecture note, data locations, troubleshooting | Tuning values, current hotkeys or keywords, Toolkit facts, reasons |
 | `info.plist` `readme` | A user in Alfred Preferences | The README's first sentence (plus its constraint sentence, if any), then `Details: README.md in this workflow's folder.` | Triggers, shortcuts, build notes |
 | ADR (`docs/adr/`) | Anyone changing the code a record names | One decision per section: context, decision, consequences, the code it covers, open issues | How-to steps, history |
