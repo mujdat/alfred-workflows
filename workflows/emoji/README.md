@@ -96,3 +96,5 @@ The UI log is `~/Library/Application Support/Alfred/AlfredUI/Logs/emoji.log`; se
 ## Maintenance
 
 To update to a new Unicode emoji version, run `data/update.sh` in this folder (downloads the emoji list and the CLDR keywords), then `./build.sh`, and commit `data/`. The index rebuilds by itself when these files or macOS change.
+
+The files in `data/` are Unicode's and come with their license in `data/LICENSE` (Unicode License v3); keep it next to them.
