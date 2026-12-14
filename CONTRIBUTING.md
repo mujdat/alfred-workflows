@@ -27,7 +27,7 @@ tools/check-workflows
 /usr/bin/python3 -m unittest discover -s tools
 ```
 
-CI runs the tools' tests, the ratchet and `tools/check-workflows` (every `info.plist` with its metadata, every `ui.json`, the bug report form's workflow list) on each pull request, on Linux; the helper tests run on macOS when a pull request or a push to `main` changes Swift code, a `tests/` folder or a `build.sh`.
+CI runs the tools' tests, the ratchet and `tools/check-workflows` (every `info.plist` with its metadata, every `ui.json`, the bug report form's workflow list) on each pull request, on Linux, once the owner approves the run for a pull request from a fork; the helper tests run on macOS when a pull request or a push to `main` changes Swift code, a `tests/` folder or a `build.sh`.
 
 ## What a pull request needs
 
@@ -40,14 +40,6 @@ Every change to `main` goes through a pull request, which is squash-merged once 
 
 ## Releasing
 
-Each workflow is released on its own with [semantic versions](https://semver.org) ([ADR 0009](docs/adr/0009-releases.md)): bump `version` in its `info.plist` in the pull request, then after merging push a tag `<folder>/v<version>` with the same version. From the repo root:
-
-```zsh
-git switch main && git pull
-git tag espresso/v1.1.0
-git push origin espresso/v1.1.0
-```
-
-Push each tag on its own: GitHub starts no workflow for any tag in a push that carries more than three.
+Each workflow is released on its own with [semantic versions](https://semver.org) ([ADR 0009](docs/adr/0009-releases.md)). A pull request that should be released bumps `version` in the workflow's `info.plist`; after merging, the owner pushes the tag `<folder>/v<version>` that publishes the release.
 
 To get the file without a release, run `tools/package-workflow espresso 1.1.0`; it lands in `dist/` (gitignored). Test an import on a machine or user account where the workflow isn't already linked from a clone: Alfred treats an import with the same bundle ID as an update of the installed workflow.
