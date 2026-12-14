@@ -29,11 +29,10 @@ Picks emoji exactly as macOS draws them (Apple Color Emoji), with skin tones and
 | ↑ | Move up in the grid |
 | ↓ | Move down in the grid |
 
-The groups are the same as the pills under the search field.
-
 - **Default skin tone:** the dots next to the search field; applies to every emoji with tones (couples get the same tone for both people). A tone chosen with ⌘T for one emoji wins over the default.
 - **Start view:** your most-used emoji, then all emoji in Unicode order. The grid loads more as the selection reaches its last row.
-- **Search:** English and German, by name, by keyword (Unicode's CLDR keywords, so `krank`, `sick` or `geburtstag` find related emoji), by color or by group. Every word must match the start of a word, so `cat` finds 🐱 but not "education". Color words: red/rot, orange, yellow/gelb, green/grün, blue/blau, purple/lila/violett, pink/rosa, brown/braun, black/schwarz, white/weiß, gray/grau.
+- **Groups:** ⌘0–⌘9 or the pills under the search field.
+- **Search:** every word must match the start of a name or CLDR keyword in English or German (`krank`, `sick`, `geburtstag`), a color word or an English group name, so `cat` finds 🐱 but not "education". Color words: red/rot, orange, yellow/gelb, green/grün, blue/blau, purple/violet/lila/violett, pink/rosa, brown/braun, black/schwarz, white/weiß, gray/grey/grau.
 
 ## Requirements
 

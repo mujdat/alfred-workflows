@@ -22,7 +22,7 @@ Scope: `workflows/espresso/`. Code paths below are relative to it.
 - `Espresso send` posts the command as a distributed notification with `deliverImmediately`; the agent observes it with `.deliverImmediately`.
 - After every change, the agent writes `state.json` with its state, lid support and PID. The Script Filter and `send` treat the agent as running only when that PID is alive.
 - Commands travel as text (`awake 90 lid`, `off`, `lid on`) parsed by `Action`; `apply` maps a command and the current state to the next state and holds every rule about timers and lid mode.
-- A 15-second tick checks the timer and the battery and rereads the settings; a power-source notification checks the battery at once. While Espresso is on, the agent holds a `userInitiatedAllowingIdleSystemSleep` activity, which opts it out of App Nap without a second power assertion.
+- A tick (`tickInterval`) checks the timer and the battery and rereads the settings; a power-source notification checks the battery at once. While Espresso is on, the agent holds a `userInitiatedAllowingIdleSystemSleep` activity, which opts it out of App Nap without a second power assertion.
 
 ### Consequences
 
@@ -72,7 +72,7 @@ Scope: `workflows/espresso/`. Code paths below are relative to it.
 - Lid mode is a remembered choice on top of the assertion (`EspressoState.lid`), set by the menu item and ⌘↩. `apply` keeps it when Espresso turns off, and the agent restores it from the last `state.json` at start, so the hotkey and restarts don't reset it. `disablesleep 1` applies only while Espresso is on and the choice is set; turning Espresso off or unchecking the choice sets `disablesleep 0`.
 - `SleepGuard` tracks whether sleep may still be disabled, starting with yes when the rule exists. Whenever lid mode isn't wanted, every commit and tick retries `disablesleep 0` until it succeeds, and SIGTERM tries once more before exiting. Its rules are tested with a fake `pmset`. With `KeepAlive`, a crash or a SIGKILL ends in the safe state as soon as launchd restarts the agent.
 - `build.sh sudoers` restarts the agent, which checks lid support at start, so ⌘↩ and the menu item work right after it. The agent also rechecks on every command and menu opening, but not on the tick, which would start `sudo` every few seconds. While lid mode is on, its menu item stays enabled even if the rule disappears, so it can always be turned off.
-- Without the rule, the lid options are disabled and point to `build.sh sudoers`; without a lid, they are hidden.
+- Without the rule, the lid options are disabled and point to `build.sh sudoers`; without a lid, the menu item is hidden and ⌘↩ says the machine has no lid.
 
 ### Consequences
 
@@ -95,7 +95,7 @@ Scope: `workflows/espresso/`. Code paths below are relative to it.
 
 - `parseDuration` accepts `45`, `45m`, `2h`, `1h30`, `1h30m` and spaced forms in any case; a bare number means minutes; zero, unknown units and overflowing values are invalid, and the Script Filter shows a non-actionable hint for them.
 - Times become seconds in floating point, and `minutesLeft` clamps far-future times, so no input can overflow integer math.
-- The agent reads `show_icon` and `battery_cutoff` with `userConfigurationValue` ([0005](0005-alfred-helper-conventions.md#read-workflow-configuration-from-prefsplist-then-infoplist)) on every command and tick; an unreadable cutoff uses the declared default.
+- The agent reads `battery_cutoff` with `userConfigurationValue` and `show_icon` with `userConfigurationFlag` ([0005](0005-alfred-helper-conventions.md#read-workflow-configuration-from-prefsplist-then-infoplist)) on every command and tick; an unreadable cutoff falls back to the default declared in `info.plist`.
 - The battery cutoff applies on battery power only; `0` disables it, and a reading without a percentage never cuts off.
 
 ### Consequences

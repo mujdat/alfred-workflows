@@ -28,7 +28,7 @@ Search matches every word, in any order, ignoring case and diacritics, against t
 
 ### Variables
 
-Write `{name}` wherever a value goes in. Names are letters, digits and `_`, starting with a letter or `_`. `{{name}}` stays a literal `{name}` in the result, for prompts that quote templates or code.
+Write `{name}` wherever a value goes in. Names are ASCII letters, digits and `_`, starting with a letter or `_`. `{{name}}` stays a literal `{name}` in the result, for prompts that quote templates or code.
 
 ```text
 Review PR {pr_id} according to my review and testing standards.
@@ -45,7 +45,7 @@ Saving a prompt with a new variable opens the Variables sheet. Each variable has
 | Default | Prefilled value; for Choice, the preselected option (the first one if it isn't listed) |
 | Options | Comma-separated, for Choice. A Choice without options is a text field |
 
-A variable left without a value stays as `{name}` in the result, so the gap is visible. Values are trimmed; line breaks inside a Multiline value stay.
+A variable left without a value, including an empty field, stays as `{name}` in the result, so the gap is visible. Values are trimmed; line breaks inside a Multiline value stay.
 
 ### Built-in variables
 
@@ -53,7 +53,7 @@ Workflow Configuration → **Built-in variables**, off by default. When on, `{cl
 
 ### Prompt files
 
-One file per prompt in the prompts folder, set in Workflow Configuration → **Prompts folder**; empty keeps them in `<data>/prompts` (see Data). A folder that doesn't exist yet starts with copies of the sample prompts in `samples/`. To share prompts between machines, point the setting at a folder in a synced location, such as a repo or a cloud drive. The file name comes from the title (`Review PR` → `review-pr.md`) and follows it on rename.
+One file per prompt in the prompts folder, set in Workflow Configuration → **Prompts folder**; empty keeps them in `<data>/prompts` (see Data). A folder that doesn't exist yet starts with copies of the sample prompts (see Data). To share prompts between machines, point the setting at a folder in a synced location, such as a repo or a cloud drive. The file name comes from the title (`Review PR` → `review-pr.md`) and follows it on rename.
 
 ```markdown
 ---
@@ -76,7 +76,7 @@ Files can be written or edited by hand. The frontmatter is a YAML subset: `key: 
 ## Requirements
 
 - Alfred 6 with Powerpack.
-- Accessibility permission for Alfred (System Settings → Privacy & Security → **Accessibility**): without it ↩ copies but doesn't paste.
+- Accessibility permission for Alfred (System Settings → Privacy & Security → **Accessibility**): without it, paste only copies.
 - Xcode Command Line Tools, for `swiftc`.
 
 ## Install and update
@@ -118,6 +118,6 @@ Why it works this way: [ADR 0004](../../docs/adr/0004-teleprompter-and-emoji.md)
 
 The UI log is `~/Library/Application Support/Alfred/AlfredUI/Logs/teleprompter.log`; set `log.level` in `ui.json` to `info` to log every event.
 
-- **An action shows an error sheet:** the helper failed; the error also goes to stderr. Run `teleprompter.alfredui/bin/teleprompter use review-pr paste` in this folder to reproduce a run.
+- **An action shows an error sheet:** the helper failed; the error also goes to stderr. Run `teleprompter.alfredui/bin/teleprompter use <file name without .md> paste` in this folder to reproduce a run.
 - **↩ doesn't paste:** the Run Script failed, or ⌘V didn't reach the app. `<cache>/finish.last` holds the last run; if it is current, check the Conditional → Dispatch Key Combo wiring and Alfred's Accessibility permission.
-- **`{clipboard}` is still asked for:** the setting is off. Turn on Workflow Configuration → **Built-in variables**; `teleprompter` reads it from `prefs.plist` in this folder, where Alfred saves the setting, and uses the default from `info.plist` while nothing is saved there.
+- **`{clipboard}` is still asked for:** Workflow Configuration → **Built-in variables** is off. Turn it on.

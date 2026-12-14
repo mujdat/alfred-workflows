@@ -14,7 +14,7 @@ Baking follows [0005](0005-alfred-helper-conventions.md#bake-the-first-screen). 
 
 ### Decision
 
-clipboard bakes `sidebar_list`, `preview_panel`, `filter_pills`, `footer_status` and `header_icon` into `clipboard.alfredui/cache/`, a symlink to `~/Library/Caches/com.runningwithcrayons.Alfred/Workflow Data/dev.mujdat.clipboard/launch-screen`. The stamp covers Alfred's database, the pins, edits, the Alfred PID (restarts), the appearance, the template files and the current day. On `open`, a fresh stamp means only the queue state (which lives until Alfred quits) is sent. Rows show the clock time for today and a relative day ("Yesterday") or medium date otherwise, so baked rows only go stale at midnight, which the day in the stamp covers. Pins, edits and transforms re-bake; other changes don't. When Alfred's database is missing, `warm` fails and `open` renders instead.
+clipboard bakes `sidebar_list`, `preview_panel`, `filter_pills`, `footer_status` and `header_icon` into `clipboard.alfredui/cache/`, a symlink to `~/Library/Caches/com.runningwithcrayons.Alfred/Workflow Data/dev.mujdat.clipboard/launch-screen`. The stamp covers Alfred's database, the pins, edits, the Alfred PID (restarts), the appearance, the template files and the current day. On `open`, a fresh stamp means only the queue state is sent. Rows show the clock time for today and a relative day ("Yesterday") or medium date otherwise, so baked rows only go stale at midnight, which the day in the stamp covers. Pins, edits and transforms re-bake; other changes don't. When Alfred's database is missing, `warm` fails and `open` shows the error in a notice sheet.
 
 ### Consequences
 
@@ -32,7 +32,8 @@ The baked screen must reflect every new clipboard entry. launchd needs absolute 
 
 ### Decision
 
-- `build.sh install` generates `~/Library/LaunchAgents/dev.mujdat.clipboard.warm.plist` instead of copying one from the repo. It runs `clipboard warm`, watches only the `Databases` folder (a watch on `clipboard.alfdb` adds nothing the folder watch doesn't already catch), sets `ThrottleInterval` to 1 and `ProcessType` to `Background`, since `warm` decodes and OCRs images and shouldn't compete with foreground work. `launchctl bootout` can return before launchd has unloaded the agent (for example while `warm` runs), and a `bootstrap` right after it then fails with an input/output error, which would fail an unattended `ensure` or `ready`; `install` waits until `launchctl print` no longer finds the agent.
+- `build.sh install` generates `~/Library/LaunchAgents/dev.mujdat.clipboard.warm.plist` instead of copying one from the repo. It runs `clipboard warm`, watches only the `Databases` folder, sets `ThrottleInterval` to 1 and `ProcessType` to `Background`, since `warm` decodes and OCRs images and shouldn't compete with foreground work.
+- `launchctl bootout` can return before launchd has unloaded the agent (for example while `warm` runs), and a `bootstrap` right after it then fails with an input/output error, which would fail an unattended `ensure` or `ready`; `install` waits until `launchctl print` no longer finds the agent.
 - Unlike the other helpers' `ensure` ([0005](0005-alfred-helper-conventions.md#build-each-helper-on-every-machine-with-buildsh)), Clipboard's exits early only when the binary and the agent plist exist, `build.sh` isn't newer than the plist, and no Swift source is newer than the binary. Otherwise it runs `install`.
 
 ### Consequences
@@ -53,17 +54,17 @@ The handoff follows [0005](0005-alfred-helper-conventions.md#hand-off-to-the-wor
 
 ### Decision
 
-`paste`, `copy` and `quicklook` are finishing actions: they close the UI with a `finish` that sets `ck_action` and `ck_uid` and carries the text or the uid. `clipboard finish` overwrites `finish.last` with a trace line, and `recordFinishFailure` appends an error. `merge` joins a text-only paste queue into one text and finishes as `paste-text`; `paste-queue` pastes the queue's first item ([Paste the queue one item at a time](#paste-the-queue-one-item-at-a-time)). `writeToPasteboard` reads all data (including the PNG conversion) before clearing the pasteboard, so a failure leaves the previous contents in place.
+`paste`, `copy` and `quicklook` are finishing actions: they close the UI with a `finish` that sets `ck_action` and `ck_uid` and carries the text or the uid. `clipboard finish` overwrites `finish.last` with a trace line, and `recordFinishFailure` appends an error. `merge` joins a text-only paste queue into one text and finishes as `paste-text`; `paste-queue` pastes the queue's first item ([Paste the queue one item at a time](#paste-the-queue-one-item-at-a-time)). `writeToPasteboard` reads all data (including the PNG conversion) before clearing the pasteboard, so missing image data leaves the previous contents in place.
 
 ### Consequences
 
-- Any pasteboard write must read first and clear last.
+- Any pasteboard write must read its data before clearing the pasteboard.
 
 ## Work within the Toolkit's rendering model
 
 - Status: accepted
 - Date: 2026-12-01
-- Code: `Sources/Render.swift:row`, `Sources/Render.swift:previewUpdate`, `Sources/Render.swift:pillUpdates`, `Sources/main.swift:selectedUid`, `Sources/main.swift:dispatch`
+- Code: `Sources/Render.swift:row`, `Sources/Render.swift:previewUpdate`, `Sources/Render.swift:pillUpdates`, `Sources/Arguments.swift:CommandArguments.selectedUid`, `Sources/main.swift:dispatch`
 
 ### Context
 
@@ -87,7 +88,7 @@ Beyond the shared workarounds ([0005](0005-alfred-helper-conventions.md#work-aro
 
 - Status: accepted
 - Date: 2026-12-01
-- Code: `Sources/Render.swift:isPaged`, `Sources/Render.swift:moreRow`, `Sources/Render.swift:pagePreloadMargin`, `Sources/main.swift:showMore`, `Sources/main.swift:dispatch`
+- Code: `Sources/Render.swift:isPaged`, `Sources/Render.swift:moreRow`, `Sources/Render.swift:initialPageSize`, `Sources/Render.swift:pageStep`, `Sources/Render.swift:pagePreloadMargin`, `Sources/main.swift:showMore`, `Sources/main.swift:dispatch`
 
 ### Context
 
@@ -161,7 +162,7 @@ All data and cache folders are created with mode 0700. Alfred's database is open
 
 - Status: accepted
 - Date: 2026-12-01
-- Code: `Sources/Classify.swift:classifiedPrefixLength`, `Sources/Store.swift:contentKey`, `Sources/Store.swift:KindCache`, `Sources/Store.swift:Paths.kinds`, `Sources/Store.swift:search`, `Sources/Render.swift:previewTextLimit`
+- Code: `Sources/Classify.swift:classifiedPrefixLength`, `Sources/Store.swift:contentKey`, `Sources/Store.swift:KindCache`, `Sources/Store.swift:Paths.kinds`, `Sources/Store.swift:Paths.legacyKinds`, `Sources/Store.swift:search`, `Sources/Render.swift:previewTextLimit`
 
 ### Context
 
@@ -171,7 +172,7 @@ Every keystroke renders the whole history. Measured costs: scanning long entries
 
 - Classification looks at the first `classifiedPrefixLength` characters only (code signals show up early; links and colors are short).
 - `contentKey` hashes with SHA-1 and a lookup-table hex encoder.
-- Kinds are cached by content hash in `kinds-v2.json` as `"kind"` or `"kind|secret label"`. The file is versioned because a cache written before secret detection must not be reused; `warm` deletes the old `kinds.json`. Pruning keeps only the kinds looked up in the current run, so it runs only after a full load (`warm`).
+- Kinds are cached by content hash in `kinds-v2.json` as `"kind"` or `"kind|secret label"`. `warm` deletes the unversioned `kinds.json` (`Paths.legacyKinds`). Pruning keeps only the kinds looked up in the current run, so it runs only after a full load (`warm`).
 - Search folds case and diacritics once, then byte-searches with `memmem`.
 - The preview text is capped at `previewTextLimit` characters; Copy and Paste use the full text.
 
@@ -184,7 +185,7 @@ Every keystroke renders the whole history. Measured costs: scanning long entries
 
 - Status: accepted
 - Date: 2026-12-01
-- Code: `Sources/Native.swift:thumbnail`, `Sources/Native.swift:previewImage`, `Sources/Native.swift:scaledImage`, `Sources/Native.swift:isWithinBackgroundImageLimits`, `Sources/main.swift:dispatch`
+- Code: `Sources/Native.swift:thumbnail`, `Sources/Native.swift:previewImage`, `Sources/Native.swift:scaledImage`, `Sources/Native.swift:isWithinBackgroundImageLimits`, `Sources/Native.swift:thumbnailEdge`, `Sources/Native.swift:previewEdge`, `Sources/Native.swift:backgroundImageByteLimit`, `Sources/Native.swift:backgroundImagePixelLimit`, `Sources/main.swift:dispatch`
 
 ### Context
 
@@ -192,7 +193,7 @@ Alfred keeps images as full-size TIFFs of up to ~20 MB. OCR's first run costs ~3
 
 ### Decision
 
-The UI loads PNG renditions (256 px thumbnails, 1,200 px previews) created with ImageIO, which decodes straight to the target size. `warm` precomputes renditions and OCR for images within 25 MB and 50 megapixels; the limit check reads only the file size and image header. Larger images are processed when selected.
+The UI loads PNG renditions (`thumbnailEdge` thumbnails, `previewEdge` previews) created with ImageIO, which decodes straight to the target size. `warm` precomputes renditions and OCR for images within `backgroundImageByteLimit` and `backgroundImagePixelLimit`; the limit check reads only the file size and image header. Larger images are processed when selected.
 
 ### Consequences
 
@@ -268,12 +269,11 @@ Each row gets a VoiceOver label with type, title, app, time and "pinned"/"edited
 
 ### Decision
 
-- **Items:** a `QueueItem` stores the kind and the shown text (with edits applied) for text, the paths for files, and Alfred's data hash for images; images aren't copied. Items saved before kinds existed decode as text.
+- **Items:** a `QueueItem` stores the kind and the shown text (with edits applied) for text, the paths for files, and Alfred's data hash for images; images aren't copied. An item without a kind decodes as text.
 - **Order:** ↩ in the queue view runs `queue-start`, which closes the UI with `finish` and `ck_action` `paste-queue`, so the Conditional and Dispatch Key Combo send ⌘V. The second hotkey runs `clipboard queue-next`. Both paste the first item, so there is no separate "started" state.
 - **Hotkey path:** `queue-next` skips the usual setup (folders, pins database), takes the session lock, fills the pasteboard and posts ⌘V itself with only ⌘ in its flags (`postPasteShortcut`), so held modifiers don't reach the app. It then prints `ck_action` `done`, which the Conditional ignores. When the helper may not post events (`AXIsProcessTrusted`), it prints `paste-queue` and Alfred sends ⌘V instead.
 - **Removal:** `PasteQueue.pasteNext` removes an item only after its pasteboard write succeeded (`isAvailable` checks images and files first); a failed write keeps it first and sets `ck_action` to `failed`, so no ⌘V is sent. An image or file that no longer exists is removed and counted as skipped.
 - **Lock:** `finish paste-queue` and `queue-next` change the session, so `commandChangesSession` makes them take the session lock; every other `finish` stays read-only.
-- **Merge:** Merge and Paste joins the queue only when every item is text.
 - **No build check:** the second hotkey's Run Script `exec`s the helper directly and runs `build.sh ready` only when the helper is missing, unlike every other trigger ([0005](0005-alfred-helper-conventions.md#build-each-helper-on-every-machine-with-buildsh)): it runs on every paste, and queueing items needs the window, whose trigger already builds.
 - **Trigger:** the second hotkey uses pass-through modifiers like every other ([0005](0005-alfred-helper-conventions.md#create-hotkeys-with-pass-through-modifiers)), since its ⌘V carries its own flags.
 

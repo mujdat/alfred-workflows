@@ -16,14 +16,14 @@ Searches, previews, pastes and transforms everything Alfred's Clipboard History 
 | ⌘↩ | Add to Paste Queue |
 | ⌘C | Copy |
 | ⌘E | Edit (kept until Alfred quits) |
-| ⇧⌘P | Pin or unpin (text only) |
+| ⇧⌘P | Pin or unpin (text only; pins the edited text) |
 | ⇧⌘L | Clean Link: removes tracking parameters (list in `Sources/Transforms.swift`) |
 | ⇧⌘J | Join Wrapped Lines: single line breaks become spaces; paragraphs and list items stay |
 | ⇧⌘T | Extract Text from an image (Vision OCR, on device, German and English) |
 | ⌘Y | Quick Look (images, and files still on disk) |
 | ⌘R | Revert an edit or transform |
 | ⇧⌘R | Reveal or hide a masked secret |
-| ⌘U | Show the Paste Queue (reorder, remove, clear, paste) |
+| ⌘U | Show or hide the Paste Queue |
 | ⌥⌘↑ | Move the selected queue item up (queue shown) |
 | ⌥⌘↓ | Move the selected queue item down (queue shown) |
 | ⌥⌘⌫ | Remove the selected queue item (queue shown) |
@@ -41,11 +41,15 @@ Searches, previews, pastes and transforms everything Alfred's Clipboard History 
 | ⌘← | Move left in the image grid |
 | ⌘→ | Move right in the image grid |
 
+In the Edit sheet, ⌘↩ saves. Extract Text opens the recognized text for editing; ⌘C copies it and ⌘↩ pastes it.
+
 The filters are the same as the pills under the search field. Search matches every word, in any order, ignoring case and diacritics, against the content, the source app, file paths and OCR text already extracted.
 
 The unfiltered list loads one page at a time and ends with a "Show n more" row; selecting it, or nearing the end of the page, loads the next one. Filters and search always show every match. The footer shows how many entries are loaded or how many match.
 
 Pins never expire: a pinned entry is kept in the workflow's own pin store and stays after Alfred's Clipboard History drops the original, until you unpin it.
+
+The window takes Alfred's theme; use a light and dark theme pair in Alfred Preferences → Appearance so it follows the system.
 
 ### Paste Queue
 
@@ -56,9 +60,7 @@ The Paste Queue pastes several entries one after another, into the same app or d
 3. Press ↩ (or click Paste): the window closes and the first item is pasted into the frontmost app.
 4. Press the Paste Queue hotkey for each next item; the window stays closed. A small panel at the bottom of the screen shows how many items are left, or why nothing was pasted, without taking focus.
 
-The queue ends after its last item. An image or file that is no longer available (Alfred dropped the image, or the file was deleted) is skipped, and the panel says so. Merge and Paste in the queue pastes all items at once as one text, joined with blank lines; it works only while the queue holds text alone. The queue is kept until Alfred quits.
-
-The window takes Alfred's theme; use a light and dark theme pair in Alfred Preferences → Appearance so it follows the system.
+The queue ends after its last item. An image or file that is no longer available (Alfred dropped the image, or the file was deleted) is skipped, and the panel says so. Merge and Paste in the queue pastes all items at once as one text, joined with blank lines; it works only while the queue holds text alone.
 
 ### Types
 
@@ -83,7 +85,7 @@ Text that looks like a credential is masked as "Secret (<kind>)" in the list, pr
 
 ## Requirements
 
-- Alfred 6 with Powerpack, Clipboard History enabled for text, images and files: without it the list is empty.
+- Alfred 6 with Powerpack, Clipboard History enabled for text, images and files: without it the window has nothing new to show, or shows an error when Alfred's clipboard database is missing.
 - Alfred's own viewer hotkey cleared in Alfred Preferences → Features → **Clipboard History**, so this workflow is the only viewer; Alfred keeps recording in the background.
 - Accessibility permission for Alfred (System Settings → Privacy & Security → **Accessibility**): without it ↩ copies but doesn't paste.
 - Xcode Command Line Tools, for `swiftc`.
@@ -95,19 +97,19 @@ The first use builds the helper: a notification says so, and the window opens af
 ```zsh
 ./build.sh           # compile clipboard and bake the first screen
 ./build.sh install   # the same, plus install the LaunchAgent
-./build.sh ensure    # run install only when a source is newer than the helper, the agent is missing or build.sh changed
+./build.sh ensure    # install only if something changed
 ./build.sh test      # run the tests
 ```
 
 ## How it works
 
-A Toolkit window with a Swift helper, built like the others ([AGENTS.md](../../AGENTS.md#swift-helper-pattern)); this one differs in keeping the baked first screen fresh in the background: the LaunchAgent `dev.mujdat.clipboard.warm` runs `clipboard warm` whenever Alfred's `Databases` folder changes, which re-bakes the first screen and prepares thumbnails, previews and OCR text for new images. Paste and Copy run after the window closes: `finish` hands over to a Run Script (`clipboard finish`) that fills the pasteboard, and a Conditional passes paste on to a Dispatch Key Combo ⌘V. The Paste Queue hotkey skips the window: `clipboard queue-next` fills the pasteboard and sends ⌘V itself.
+A Toolkit window with a Swift helper, built like the others ([AGENTS.md](../../AGENTS.md#swift-helper-pattern)); this one differs in keeping the baked first screen fresh in the background: the LaunchAgent `dev.mujdat.clipboard.warm` runs `clipboard warm` whenever Alfred's `Databases` folder changes, which re-bakes the first screen and prepares thumbnails, previews and OCR text for new images. Paste and Copy run after the window closes (`clipboard finish`); the Paste Queue hotkey runs `clipboard queue-next`, which pastes without opening the window.
 
 - `Sources/Store.swift`: reads Alfred's database, keeps pins and session state.
-- `Sources/Queue.swift`: the Paste Queue and pasting its next item.
+- `Sources/Queue.swift`: the Paste Queue model and its paste order.
 - `Sources/HUD.swift`: the panel that shows how many queued items are left; `clipboard hud` runs it as a separate background process.
 - `Sources/Render.swift`: turns entries into Toolkit updates.
-- `Sources/Native.swift`: pasteboard, OCR, thumbnails and Quick Look.
+- `Sources/Native.swift`: pasteboard, the posted ⌘V, OCR, thumbnails and Quick Look.
 - `Sources/Classify.swift`, `Sources/Secrets.swift`, `Sources/Transforms.swift`: types, secret detection, Clean Link and Join Wrapped Lines.
 
 Why it works this way: [ADR 0003](../../docs/adr/0003-clipboard.md), [ADR 0005](../../docs/adr/0005-alfred-helper-conventions.md).
@@ -122,7 +124,7 @@ Everything stays on the machine, outside the repo, in folders `clipboard` create
 |---|---|
 | Clipboard history (read-only) | `~/Library/Application Support/Alfred/Databases/clipboard.alfdb` |
 | Pins | `<data>/pins.sqlite` |
-| Edits, Paste Queue, window state; reset when Alfred restarts | `<cache>/session.json` |
+| Edits, Paste Queue, window state; reset when Alfred restarts | `<cache>/session.json`, `<cache>/session.lock` |
 | Thumbnails, preview images, OCR text; deleted once Alfred drops the image | `<cache>/thumbs/`, `<cache>/previews/`, `<cache>/ocr/` |
 | Entry types and secret labels by content hash | `<cache>/kinds-v2.json` |
 | Last paste or copy after the window closed, with any error | `<cache>/finish.last` |

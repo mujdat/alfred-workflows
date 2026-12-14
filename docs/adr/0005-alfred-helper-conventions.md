@@ -6,7 +6,7 @@ Scope: `alfredkit/`, the helpers of Processes, Clipboard, Teleprompter, Emoji, E
 
 - Status: accepted
 - Date: 2026-12-01
-- Code: `workflows/processes/build.sh:ensure`, `workflows/processes/build.sh:ready`, `workflows/processes/build.sh:notify`, `workflows/keyboard-lock/build.sh:ready`, `workflows/clipboard/build.sh:ensure`, `workflows/teleprompter/build.sh:ensure`, `workflows/emoji/build.sh:ensure`, `work/today/build.sh:ensure`, `workflows/espresso/build.sh:ensure`
+- Code: `workflows/processes/build.sh:ensure`, `workflows/processes/build.sh:ready`, `workflows/processes/build.sh:notify`, `workflows/keyboard-lock/build.sh:ready`, `workflows/clipboard/build.sh:ensure`, `workflows/teleprompter/build.sh:ensure`, `workflows/emoji/build.sh:ensure`, `workflows/espresso/build.sh:ensure`
 
 ### Context
 
@@ -24,11 +24,11 @@ Scope: `alfredkit/`, the helpers of Processes, Clipboard, Teleprompter, Emoji, E
 - **Paths:** the script resolves `script="${0:A}"` before `cd`, so it builds in the real folder and `ensure` re-executes the resolved path; in the Swift helpers, `kit` is the `alfredkit/` folder in the workflow's folder or the nearest folder above it.
 - **First use:** `ready` does what `ensure` does, but holds a lock in the helper's `bin/` so concurrent calls build once, checks for the Command Line Tools (`xcode-select -p`) and reports through notifications instead of output: `notify` asks Alfred to run the workflow's External Trigger `build-notice` (the workflow found by its `bundleid`), which feeds a Post Notification. Alfred runs it on every use: Espresso's and Keyboard Lock's scripts call it before the helper, and in the Toolkit workflows a Run Script between the triggers and the Alfred UI object runs it and passes the argument on, or `build-failed` when the build failed; a Conditional after it opens the window only for anything else, so a failed build leaves just the notification. The lock sits in the `bin/` folder closest to the helper.
 - **Best effort at runtime:** runtime-dependent steps (`warm`) are best effort in every helper. A failure prints a warning (`|| echo`), and the first open renders instead (Emoji: builds the index).
-- **Deviations:** Clipboard's `ensure` also checks its LaunchAgent ([0003](0003-clipboard.md#keep-the-baked-screen-fresh-with-a-launchagent)). Keyboard Lock's helper sits in `bin/` without a `.alfredui` package; its `build.sh` has no `warm` and doesn't compile `alfredkit/` ([0006](0006-keyboard-lock.md#use-a-native-panel-instead-of-the-toolkit)). Espresso's helper is packaged as `bin/Espresso.app` without a `.alfredui` package and has no `warm`; like Clipboard, its `ensure` installs a LaunchAgent, and it adds a `sudoers` mode that only you run ([0007](0007-espresso.md#keep-the-machine-awake-with-the-lid-closed-through-pmset)).
+- **Deviations:** Clipboard's `ensure` also checks its LaunchAgent ([0003](0003-clipboard.md#keep-the-baked-screen-fresh-with-a-launchagent)). Keyboard Lock's helper sits in `bin/` without a `.alfredui` package; its `build.sh` has no `warm` and doesn't compile `alfredkit/` ([0006](0006-keyboard-lock.md#use-a-native-panel-instead-of-the-toolkit)). Espresso's helper is packaged as `bin/Espresso.app` without a `.alfredui` package and has no `warm`; like Clipboard, its `ensure` installs a LaunchAgent, and it adds a `sudoers` mode that only you run ([0007](0007-espresso.md#keep-the-machine-awake-with-the-lid-closed-through-pmset)). Clipboard's Paste Queue hotkey runs `ready` only when the helper is missing ([0003](0003-clipboard.md#paste-the-queue-one-item-at-a-time)).
 
 ### Consequences
 
-- In the Swift helpers, `ensure` compares the mtimes of `.swift` files only. A change to a non-Swift input (component JSON, data files) doesn't trigger a rebuild.
+- In the Swift helpers, `ensure` compares the mtimes of `.swift` files only (Espresso: every file in `Sources/` plus `icon.png`). A change to a non-Swift input (component JSON, data files) doesn't trigger a rebuild.
 - A new source folder must be added to the `find` in `ensure`, or changes to it won't trigger a rebuild.
 - A workflow folder builds wherever `alfredkit/` is beside it or above it; a release bundles its own copy.
 - The first use waits for the build without a progress view; the notification is the only sign.
@@ -79,7 +79,7 @@ The helpers run from inside Alfred's workflows folder, or from a clone symlinked
 - The header icon is a pre-rendered `header-icon.tiff` at header size (1× and 2×), set with its absolute path at runtime.
 - Clipboard, Teleprompter and Emoji write a stamp (`launchStamp`) into `launch.json` that covers every input of the baked screen, including the appearance, the component templates and the current day. On `open`, a matching stamp means the window is already correct, so the helper answers `{}` (Clipboard: only the queue state).
 - Only changes to the launch state re-bake (`rerender(rebakesLaunchScreen: true)`), because each bake writes files.
-- Per-workflow details: Processes bakes without a stamp, selection or preview ([0002](0002-processes-and-alfredkit.md#bake-the-list-without-a-selection-or-preview)); Clipboard bakes into Alfred's cache folder ([0003](0003-clipboard.md#bake-the-first-screen-outside-the-repo)); Teleprompter and Emoji re-bake after a use ([0004](0004-teleprompter-and-emoji.md#stamp-the-baked-screens)).
+- Per-workflow details: Processes bakes without a stamp, selection or preview ([0002](0002-processes.md#bake-the-list-without-a-selection-or-preview)); Clipboard bakes into Alfred's cache folder ([0003](0003-clipboard.md#bake-the-first-screen-outside-the-repo)); Teleprompter and Emoji re-bake after a use ([0004](0004-teleprompter-and-emoji.md#stamp-the-baked-screens)).
 
 ### Consequences
 
@@ -99,7 +99,7 @@ Each UI event runs in its own helper process. Without serialization, a slower pr
 
 ### Decision
 
-`lockSession` takes an exclusive `flock` on `session.lock`, released when the process exits. Every command that may change the session takes it first. `warm` and `finish` (Processes: `finish` and `restart-wait`) only read the session: they neither take the lock nor save, so they never block interactive commands. Clipboard's `finish paste-queue` removes the pasted queue item, so it takes the lock (`commandChangesSession`). Processes reads `ps` and `lsof` before locking ([0002](0002-processes-and-alfredkit.md#hold-the-session-lock-only-to-render)).
+`lockSession` takes an exclusive `flock` on `session.lock`, released when the process exits. Every command that may change the session takes it first. `warm` and `finish` (Processes: `finish` and `restart-wait`) only read the session: they neither take the lock nor save, so they never block interactive commands. Clipboard's `finish paste-queue` removes the pasted queue item, so it takes the lock (`commandChangesSession`). Processes reads `ps` and `lsof` before locking ([0002](0002-processes.md#hold-the-session-lock-only-to-render)).
 
 ### Consequences
 
@@ -136,7 +136,7 @@ A render response that sets `select` on a list makes the Toolkit fire a `changed
 
 ### Decision
 
-`rerender` stores the selection it sends in the session (Clipboard also the page tail). The selection event (`preview` in Clipboard and Teleprompter, `select` in Emoji) returns `{}` when the uid equals the stored selection, since the render already sent the preview or footer. `render` returns `{}` when the query equals the stored one (Clipboard: filter and query). Processes routes the selection through the helper instead ([0002](0002-processes-and-alfredkit.md#move-the-selection-only-when-the-user-moves-it)) and ignores picker echoes separately ([0002](0002-processes-and-alfredkit.md#ignore-picker-echoes-after-a-shortcut)).
+`rerender` stores the selection it sends in the session (Clipboard also the page tail). The selection event (`preview` in Clipboard and Teleprompter, `select` in Emoji) returns `{}` when the uid equals the stored selection, since the render already sent the preview or footer. `render` returns `{}` when the query equals the stored one (Clipboard: filter and query). Processes routes the selection through the helper instead ([0002](0002-processes.md#move-the-selection-only-when-the-user-moves-it)) and ignores picker echoes separately ([0002](0002-processes.md#ignore-picker-echoes-after-a-shortcut)).
 
 ### Consequences
 
@@ -303,7 +303,7 @@ Alfred saves a Workflow Configuration value to `prefs.plist` in the workflow fol
 ### Context
 
 - macOS shows a helper's executable name to people: in Activity Monitor and the Processes workflow, and in System Settings → General → **Login Items** for the LaunchAgents of Clipboard and Espresso.
-- The helpers were called `prockit`, `clipkit`, `emojikit`, `promptkit`, `lockkit` and `espkit`, names that say nothing to someone who installed a workflow.
+- A name other than the workflow's says nothing to someone who installed it.
 - The workflows are meant to be shared, and their folders are read on GitHub.
 
 ### Decision
