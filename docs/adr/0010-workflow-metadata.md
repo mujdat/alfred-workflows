@@ -20,6 +20,7 @@ Scope: every `workflows/<folder>/info.plist` and `tools/check-workflows`. Code p
 
 - Every workflow carries `createdby` "Müjdat Korkmaz" and `webaddress` `https://mujdat.dev`, including a workflow someone else contributes, and a `bundleid` `dev.mujdat.<folder>`, where the folder is the `name` in kebab case.
 - `category` is one of Alfred's defaults: Productivity for Clipboard, Emoji, Teleprompter and Projects, Tools for Appearance, Espresso, Finder Path, Keyboard Lock and Processes; Internet is allowed for a future workflow.
+- `description` isn't empty: Alfred shows it under the name in Alfred Preferences → Workflows and in the import dialog.
 - `readme` ends with "Details: README.md in this workflow's folder.", and every workflow has a `README.md`.
 - `version` holds three numbers like 1.2.3: the version of the workflow's latest release, or of the one being prepared ([0009](0009-releases.md)).
 - The bug report form (`.github/ISSUE_TEMPLATE/bug.yml`) lists exactly the workflows' names, so reports name a real workflow.

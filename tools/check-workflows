@@ -5,7 +5,7 @@ Usage: tools/check-workflows [<repo root>]
 
 Each workflows/<folder>/info.plist must parse and carry the metadata in
 EXPECTED, a category from CATEGORIES (Alfred's defaults, which every Alfred has), a name whose kebab case is the folder name, a bundle ID built from
-it, a readme that ends with README_ENDING, and a version like 1.2.3, which a
+it, a non-empty description, a readme that ends with README_ENDING, and a version like 1.2.3, which a
 release tag must match.
 Each workflow needs a README.md, every ui.json and component must parse, and
 the bug report template must list exactly the workflows' names.
@@ -47,6 +47,9 @@ def workflow_problems(folder):
         problems.append(f"{name}: name is empty")
     elif kebab(title) != name:
         problems.append(f"{name}: folder should be named {kebab(title)!r} after its name {title!r}")
+
+    if not str(info.get("description", "")).strip():
+        problems.append(f"{name}: description is empty")
 
     if info.get("bundleid") != BUNDLE_PREFIX + name:
         problems.append(f"{name}: bundleid is {info.get('bundleid')!r}, expected {BUNDLE_PREFIX + name!r}")

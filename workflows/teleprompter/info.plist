@@ -120,7 +120,7 @@
 	<key>createdby</key>
 	<string>Müjdat Korkmaz</string>
 	<key>description</key>
-	<string>Prompt library with fill-in variables</string>
+	<string>Pick a prompt, fill in its blanks and paste it</string>
 	<key>disabled</key>
 	<false/>
 	<key>name</key>
@@ -521,7 +521,7 @@ fi</string>
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>1.0.0</string>
+	<string>1.0.1</string>
 	<key>webaddress</key>
 	<string>https://mujdat.dev</string>
 </dict>

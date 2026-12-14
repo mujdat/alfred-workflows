@@ -77,7 +77,7 @@
 	<key>createdby</key>
 	<string>Müjdat Korkmaz</string>
 	<key>description</key>
-	<string>Keep the Mac awake</string>
+	<string>Keep the machine awake, for a while or until you stop it</string>
 	<key>disabled</key>
 	<false/>
 	<key>name</key>
@@ -374,7 +374,7 @@ bin/Espresso.app/Contents/MacOS/Espresso send toggle</string>
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>1.0.0</string>
+	<string>1.0.1</string>
 	<key>webaddress</key>
 	<string>https://mujdat.dev</string>
 </dict>

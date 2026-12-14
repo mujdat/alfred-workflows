@@ -38,7 +38,7 @@
 	<key>createdby</key>
 	<string>Müjdat Korkmaz</string>
 	<key>description</key>
-	<string></string>
+	<string>Copy the frontmost Finder folder as a POSIX path</string>
 	<key>disabled</key>
 	<false/>
 	<key>name</key>
@@ -141,7 +141,7 @@ end tell' | tr -d '\n'</string>
 	<key>userconfigurationconfig</key>
 	<array/>
 	<key>version</key>
-	<string>1.0.0</string>
+	<string>1.0.1</string>
 	<key>webaddress</key>
 	<string>https://mujdat.dev</string>
 </dict>

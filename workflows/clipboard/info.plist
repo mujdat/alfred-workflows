@@ -133,7 +133,7 @@
 	<key>createdby</key>
 	<string>Müjdat Korkmaz</string>
 	<key>description</key>
-	<string>Clipboard history with search, previews, pins and transforms</string>
+	<string>Search, preview, paste and transform your clipboard history</string>
 	<key>disabled</key>
 	<false/>
 	<key>name</key>
@@ -516,7 +516,7 @@ exec $helper queue-next</string>
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>1.1.1</string>
+	<string>1.1.2</string>
 	<key>webaddress</key>
 	<string>https://mujdat.dev</string>
 </dict>
