@@ -14,6 +14,7 @@ GOOD = {
     "createdby": "Müjdat Korkmaz",
     "webaddress": "https://mujdat.dev",
     "category": "Tools",
+    "description": "Copy the frontmost Finder folder as a POSIX path",
     "readme": "Copies the folder path. Details: README.md in this workflow's folder.",
     "version": "1.0.0",
 }
@@ -72,6 +73,16 @@ class CheckWorkflows(unittest.TestCase):
         self.workflow(folder="finderpath", bundleid="dev.mujdat.finderpath")
 
         self.assertIn("'finder-path'", self.check().stderr)
+
+    def test_requires_a_description(self):
+        self.workflow(description="")
+
+        self.assertIn("description is empty", self.check().stderr)
+
+    def test_requires_a_description_that_is_more_than_spaces(self):
+        self.workflow(description="   ")
+
+        self.assertIn("description is empty", self.check().stderr)
 
     def test_requires_the_readme_ending(self):
         self.workflow(readme="Copies the folder path.")
